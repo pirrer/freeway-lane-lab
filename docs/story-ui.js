@@ -44,7 +44,7 @@ document.getElementById('qlist').innerHTML = ANSWERS.map((a, j) => `
    ${a.body.map(p => `<p>${p}</p>`).join('')}
    ${a.big && a.chart ? `<div class="chart" data-chart="${a.chart}"></div>` : ''}
    ${a.sub ? `<div class="sub2">${a.sub.map(([k, v]) => `<span>${k}：<b>${v}</b></span>`).join('')}</div>` : ''}
-   ${a.go ? `<a class="go" href="${a.go}">往下看這題的實驗畫面 ↓</a>` : '<span class="go" style="color:var(--mute-d)">這題的實驗畫面製作中</span>'}
+   ${a.go ? `<a class="go" href="${a.go}">往下看這題的實驗畫面 ↓</a>` : '<span class="go" style="color:var(--mute)">這題的實驗畫面製作中</span>'}
   </div></article>`).join('');
 document.querySelectorAll('[data-cm]').forEach(el => el.innerHTML = commentHTML(el.dataset.cm));
 
