@@ -1,23 +1,71 @@
 {
  "中壢": {
-  "rate": 0.5,
+  "rate": 1.0,
   "pleft": 0.01,
   "pright": 0.1,
   "entry_inner": 0.25,
-  "fit_mae": 2.2711371858509266
+  "fit_mae": 1.5755606478610449,
+  "alt": [
+   {
+    "rate": 1.0,
+    "pleft": 0.01,
+    "pright": 0.05,
+    "entry_inner": 0.25,
+    "fit_mae": 1.6809827139120739
+   },
+   {
+    "rate": 0.5,
+    "pleft": 0.01,
+    "pright": 0.1,
+    "entry_inner": 0.25,
+    "fit_mae": 2.2711371858509266
+   }
+  ]
  },
  "台中": {
-  "rate": 0.8,
-  "pleft": 0.01,
-  "pright": 0.1,
+  "rate": 0.5,
+  "pleft": 0.005,
+  "pright": 0.35,
   "entry_inner": 0.45,
-  "fit_mae": 3.891230824566995
+  "fit_mae": 2.8412003257174865,
+  "alt": [
+   {
+    "rate": 0.28,
+    "pleft": 0.005,
+    "pright": 0.1,
+    "entry_inner": 0.55,
+    "fit_mae": 3.03203915249105
+   },
+   {
+    "rate": 0.5,
+    "pleft": 0.005,
+    "pright": 0.35,
+    "entry_inner": 0.55,
+    "fit_mae": 3.1492684068553665
+   }
+  ]
  },
  "岡山": {
   "rate": 0.8,
   "pleft": 0.1,
   "pright": 0.1,
   "entry_inner": 0.45,
-  "fit_mae": 2.413059629488769
+  "fit_mae": 2.413059629488769,
+  "alt": [
+   {
+    "rate": 0.28,
+    "pleft": 0.05,
+    "pright": 0.05,
+    "entry_inner": 0.18,
+    "fit_mae": 2.4667924997807065
+   },
+   {
+    "rate": 0.28,
+    "pleft": 0.1,
+    "pright": 0.1,
+    "entry_inner": 0.25,
+    "fit_mae": 2.6855033619488893
+   }
+  ]
  }
 }

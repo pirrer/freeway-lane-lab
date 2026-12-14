@@ -1,6 +1,6 @@
 """三車道高速公路模擬引擎（10 公里主線，5 公里處接入口匝道與約 500 公尺加速車道）。
 
-這份引擎的計算邏輯與 2026-12-14 驗證過的版本完全相同，只補上說明。
+預設參數（v3=0）時，計算結果與 2026-12-14 驗證過的版本逐位相同（scripts/06_check_engine.py）；v3=1 是第 3 版行為，見下方 v3 說明。
 - 時間步長 0.5 秒。跟車用 IDM 類型公式（期望速度、跟車時距、舒適減速），另有防重疊的安全速度上限。
 - 車道 0＝內側、1＝中線、2＝外側、3＝加速車道。大型車不進內側。
 - 換道：被前車擋住時往左超車；在內側且不受阻、時速高於 50 時，每次判斷以 rate 機率考慮回中線。
@@ -8,19 +8,21 @@
   rule=1（B，拿掉 110 例外）：不管開多快都嘗試回中線。
   rule=2（C）：A 之外，同車道後方 90 公尺內有更快的車時也回中線。
 - sticky／hold：指定的內線慢車進場後 hold 秒內不離開內側（模擬「佔用內線」）。
-- tau：反應延遲（秒，0.5 的倍數）。>0 時駕駛依 tau 秒前看到的前車位置與速度，加上「速度差×tau」推估現在的距離來決定加減速（Treiber 等人的 Human Driver Model 做法）；自己的車速即時知道。
+- tau：反應延遲（秒，0.5 的倍數）。>0 時駕駛依 tau 秒前看到的前車位置與速度，加上「速度差×tau」推估現在的距離來決定加減速（Treiber 等人的 Human Driver Model 做法）。外推用的速度差取 tau 秒前自己與前車的速度；加速度公式裡自己的車速用當下值。
   緊急煞停的安全上限仍以真實距離計算，被它介入的次數記在 out 第 5 欄。
 - lcdur：換道所需秒數。>0 時換道車在這段時間同時佔著原車道與目標車道，兩邊後車都要讓它。
 - rate：內側不受阻時每次判斷回中線的機率；pleft：被前車擋住時往左超車的機率；pright：小客車在中線不受阻時往外側靠的機率（大型車至少 0.1）。
-- entry2：進場速度。0＝舊版（不超過最上游前車速度＋1 m/s，主線上限 34 m/s）；1＝主線只受「以 2 m/s² 減速來得及降到前車速度」限制，前車遠時以期望速度進場（Grok 審查指出舊版會把快車進場速度壓住）。匝道兩版相同。
-- tau=0、lcdur=0、pleft=.38、pright=.04、entry2=0 時與舊版逐位相同（scripts/06_check_engine.py）。換道規則要求前後都留有足夠車程空間。
+- v3：第 3 版行為開關（0＝舊版）。1 時有兩處不同：
+  (1) 主線進場速度只受「以 2 m/s² 減速來得及降到前車速度」限制，前車遠時以期望速度進場；舊版不超過最上游前車速度＋1 m/s、主線上限 34 m/s，會把快車進場速度壓住。匝道兩版相同。
+  (2) 規則 C 的「後面有車」：後方 90 公尺內的車，當下比我快 1 m/s，或「想開的速度」比我當下快 1 m/s（已經跟上、被我擋住的車），都算要讓；舊版只看當下車速，後車一跟上就不算。
+- tau=0、lcdur=0、pleft=.38、pright=.04、v3=0 時與舊版逐位相同（scripts/06_check_engine.py）。換道規則要求前後都留有足夠車程空間。
 回傳：每分鐘統計 out、各車進場時間、離場時間，以及受阻秒數等。
 """
 import numpy as np
 from numba import njit
 # common driver-specific decision variates, independent of lane order
 @njit(cache=True,nogil=True)
-def sim(arr,route,typ,wish,head,accept,key,limit,rule,rate,sticky,hold,tau=0.,lcdur=0.,pleft=.38,pright=.04,entry2=0):
+def sim(arr,route,typ,wish,head,accept,key,limit,rule,rate,sticky,hold,tau=0.,lcdur=0.,pleft=.38,pright=.04,v3=0):
  N=len(arr);dt=.5;L=10000.; ramp=5000.
  K=int(round(tau/dt));xh=np.zeros((K+1,N+1));vh=np.zeros((K+1,N+1))
  fr=np.full(N+1,-1,np.int64);lcu=np.zeros(N+1)
@@ -48,7 +50,7 @@ def sim(arr,route,typ,wish,head,accept,key,limit,rule,rate,sticky,hold,tau=0.,lc
    pos=ramp if a==3 else 0.
    z=last[a];gap=x[z]-pos-length[z]
    i=q[a,lo[a]]
-   if entry2==1 and a<3:speed=min(wish[i],np.sqrt(v[z]*v[z]+4.*max(gap-2.,0.)))   # 新版：只受「以 2 m/s² 減速來得及跟上前車」限制
+   if v3==1 and a<3:speed=min(wish[i],np.sqrt(v[z]*v[z]+4.*max(gap-2.,0.)))   # 新版：只受「以 2 m/s² 減速來得及跟上前車」限制
    else:speed=min(wish[i],v[z]+1.,21. if a==3 else 34.)
    if gap<2+speed*head[i]*.82:continue
    lo[a]+=1;ln[i]=a;x[i]=pos;v[i]=speed;entry[i]=t;ix[m]=i;m+=1
@@ -83,7 +85,7 @@ def sim(arr,route,typ,wish,head,accept,key,limit,rule,rate,sticky,hold,tau=0.,lc
    elif a==0 and sticky[i] and t-entry[i]<hold:continue
    elif a==0 and not held and u>13.89:
     k=B[i,0]
-    rear=k!=N and x[i]-x[k]<90 and v[k]>u+1.
+    rear=k!=N and x[i]-x[k]<90 and (v[k]>u+1. or (v3==1 and wish[k]>u+1.))
     if r<rate and (u<limit-.28 or rule==1 or (rule==2 and rear)):b=1
    elif a==1 and not held and r<(pright if typ[i]==0 else max(pright,.1)):b=2
    elif a==2 and 4700<x[i]<5430 and r<.15 and F[i,3]!=N:b=1

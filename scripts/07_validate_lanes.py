@@ -1,8 +1,9 @@
-"""車道占比檢驗：模擬的內／中／外側流量占比，與偵測器實測（2026-03-09～15，沒有用來估參數的一週）比較。
+"""車道占比檢驗：模擬的內側流量占比，與偵測器實測（2026-03-09～15，沒有用來估參數的一週）比較。
 
 實測：三站主線每 10 分鐘的各車道通過量，依「主線每小時流量」分組。
-模擬：在 5.7 公里處（匯流後）計各車道通過量，主線需求 1,200～5,400 輛／時，各 10 批；三種模型設定。
-合格門檻（事先定）：各流量組內側占比的平均絕對誤差 ≤5 個百分點。
+模擬：在 5.7 公里處（匯流後）計內側與總通過量，主線需求 1,200～4,800 輛／時，各 10 批；兩種模型設定（未校準、校準後擬真）。
+模擬以「模擬出來的通過量」分組；模型塞住、通過量進不了某一組時，那一格會缺，輸出會列出缺格。
+門檻（事先定）：各流量組內側占比的誤差 ≤5 個百分點。輸出逐格判定，以及全部格的平均絕對誤差。
 輸出 results/lane_validation.csv。
 """
 import sys,numpy as np,pandas as pd
@@ -37,3 +38,6 @@ v=sim_.merge(obs,on=['site','bin']);v['err']=v.sim_inner-v.obs_inner
 v.to_csv(R/'results'/'lane_validation.csv',index=False,encoding='utf-8',float_format='%.3f')
 print(v[['site','mode','bin','obs_inner','sim_inner','err','n','runs']].round(1).to_string(index=False))
 print(v.groupby('mode').err.apply(lambda e:e.abs().mean()).round(2).rename('內側占比平均絕對誤差（百分點）'))
+for md,g in v.groupby('mode'):
+    bad=g[g.err.abs()>5];miss=[(s_,b) for s_,b in obs[['site','bin']].itertuples(index=False) if not ((g.site==s_)&(g.bin==b)).any()]
+    print(md,'｜超過 5 個百分點：',len(bad),'格',[(r.site,r.bin,round(r.err,1)) for r in bad.itertuples()],'｜缺格（模擬通過量到不了）：',miss)

@@ -1,7 +1,9 @@
 """用 2026-03-02～08（校準週）的分車道流量，校準三個換道機率：rate（內側回中線）、pleft（被擋往左超車）、pright（中線往外側靠），以及小客車進場時在內側的比例 entry_inner。
 
-目標：各站各流量組的內側與外側流量占比，模擬與實測的平均絕對誤差最小。模型設定用「擬真」（延遲 0.5 秒、換道 3 秒）、規則 A（現行做法）。
-結果存 data/lane_params.json；驗證用另一週，見 07_validate_lanes.py。
+目標：各站各流量組的「內側」流量占比，模擬與實測的平均絕對誤差最小（引擎只計內側與總量，外側占比沒有參與校準）。
+模型設定用「擬真」（延遲 0.5 秒、換道 3 秒、v3=1）、規則 A（現行做法）、沒有指定龜車。
+注意：四個參數只靠一種占比估計，彼此可互相替代（次佳組合的誤差常只差零點幾個百分點），pleft 尤其辨識不出來，所以主實驗另做 pleft 敏感度。
+結果存 data/lane_params.json（最佳一組，另存次佳兩組於 alt）；驗證用另一週，見 07_validate_lanes.py。
 """
 import sys,json,itertools,numpy as np,pandas as pd
 from pathlib import Path
@@ -24,7 +26,7 @@ def simulate(site,flow,seed,rate,pleft,pright,e0=.34):
     return dict(site=site,flow=flow,seed=seed,sim_inner=o[:,13].sum()/tot*100,sim_flow=tot*4,outer_n=0)
 if __name__=='__main__':
     obs=observed(20260302,20260308)
-    GRID=list(itertools.product([.28,.5,.8],[.1,.05,.025,.01],[.1,.2,.35],[.45,.34,.25,.18]))
+    GRID=list(itertools.product([.28,.5,.8,1.],[.2,.1,.05,.025,.01,.005],[.05,.1,.2,.35],[.55,.45,.34,.25,.18]))   # 第 3 版加寬：前一版最佳值貼在網格邊上
     def job(a):
         (rate,pleft,pright,e0),site,flow,seed=a
         r=simulate(site,flow,seed,rate,pleft,pright,e0);r.update(rate=rate,pleft=pleft,pright=pright,entry_inner=e0);return r
@@ -36,7 +38,8 @@ if __name__=='__main__':
     best={}
     for site,gs in g.groupby('site'):   # 三站各自校準（各站駕駛使用內側的習慣不同）
         score=gs.groupby(['rate','pleft','pright','entry_inner']).err.mean().sort_values()
-        print(site);print(score.head(5).round(2))
+        print(site);print(score.head(8).round(2))
         best[site]={k:float(v) for k,v in zip(['rate','pleft','pright','entry_inner'],score.index[0])};best[site]['fit_mae']=float(score.iloc[0])
+        best[site]['alt']=[dict({k:float(v) for k,v in zip(['rate','pleft','pright','entry_inner'],score.index[j])},fit_mae=float(score.iloc[j])) for j in (1,2)]   # 次佳兩組：參數辨識不出來，主結論要三組都跑
     json.dump(best,open(R/'data'/'lane_params.json','w',encoding='utf-8'),ensure_ascii=False,indent=1);print('best',best)
     S.to_csv(R/'results'/'lane_calibration_runs.csv',index=False,float_format='%.3f')
