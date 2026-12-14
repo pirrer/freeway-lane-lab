@@ -21,34 +21,94 @@ function commentHTML(key) {
     `<p class="cm-t">${text}</p><div class="cm-f">${HEART}${likes.toLocaleString('zh-TW')} 個讚</div></div>`;
 }
 const ANSWERS = [
-  { q: 'q1', big: '+14', unit: '秒', slower: true, who: '很趕的人，每 10 公里多花的時間',
-    body: ['這裡的龜車，指的是<b>開 90 公里左右、待在內線不走</b>的車。後面想開快的車只能跟著慢下來，等旁邊車道有空檔才切得出去。', '乖乖開速限的人本來就開得沒那麼快，跟在龜車後面幾乎沒差（−0.2 秒）。真正被拖住的，是想開快的人。', '龜車開得越快，拖累越小：龜車開 105 時，很趕的人多 6 秒；開到 110 時多 5 秒。'],
-    sub: [['想開快一點的人', '+9 秒'], ['乖乖開速限的人', '−0.2 秒']], go: '#ch-1' },
-  { q: 'q2', big: '+2', unit: '秒', slower: true, who: '乖乖開速限的人，沒有變快',
-    body: ['如果規定超完車一律回中線，開速限的人沒有變快，20 批裡有 14 批反而變慢。我們換了三組不同的換道設定，結果都一樣：沒有一組讓開速限的人變快。', '很趕的人會變快還是變慢，要看大家被擋住時多常往左超車。這個數字從現有資料量不出來，設得低就變慢、設得高就變快，所以我們不替這一題下結論。'],
-    sub: [['很趕的人', '看大家多常超車'], ['20 批有幾批變慢（開速限的人）', '14 批']] },
-  { q: 'q3', big: '+52', unit: '次', slower: true, who: '換車道次數（每 100 台車開 10 公里）',
-    body: ['這次實驗沒有直接量外側會不會塞爆，但量得到另一件事：一律回中線之後，大家換車道的次數大增。', '每 100 台車開 10 公里，多換了 52 次車道，急煞也多了約 6 次。這位網友擔心的「進進出出」，在實驗裡確實出現了。'],
-    sub: [['急煞', '+6 次'], ['20 批都增加', '20 批']] },
-  { q: 'q4', big: '−4', unit: '秒', slower: false, who: '很趕的人變快了',
-    body: ['「後面有車就讓」的意思是：開到速限可以待在內線，但後面有車想開得更快，就切回中線讓他過。這其實是法條原本的意思：「不堵塞行車」才可以留在內線。', '照這樣開，很趕的人每 10 公里快了約 4 秒。代價由其他人分攤：想開快一點（超速 10 公里以內）的人多 5 秒，開速限的人多 1 秒，換車道每 100 台車多 13 次。', '要注意：這條規矩本來就是設計來讓後面想快的人先過，所以很趕的人變快，一部分是規矩本身的效果。'],
-    sub: [['想開快一點的人', '+5 秒'], ['乖乖開速限的人', '+1 秒']] },
+  { q: 'q1', ctx: '台中・車少・龜車開 90、待內線 3 分鐘｜跟同一批龜車會讓相比', chart: 'groups', who: '誰被拖慢了？每 10 公里多花幾秒',
+    body: ['龜車擋在內線時，後面想開快的車只能跟著慢下來，等旁邊車道有空檔才切得出去。所以被拖住的主要是<b>想開快的人</b>；乖乖開速限的人本來就開不快，差不到 1 秒。', '另外兩站也是很趕的人多花最多（中壢 8.5 秒、岡山 16.9 秒）。不過岡山開速限的人也多了 3.8 秒，不是每一站都沒影響。'],
+    go: '#ch-1' },
+  { q: 'q2', ctx: '台中・車少・內線沒有龜車｜跟現在的做法相比', big: '+2', unit: '秒', slower: true, who: '乖乖開速限的人，沒有變快',
+    precise: '2.1 秒・三組設定 1.9～3.5 秒・20 次有 14 次變慢',
+    body: ['如果規定超完車一律回中線，開速限的人沒有變快，反而多花約 2 秒。', '很趕的人呢？要看大家被擋住時多常往左超車。這個習慣從現有資料量不出來：設得少就變慢、設得多就變快（下圖），所以這一題我們不替很趕的人下結論。'],
+    chart: 'pleft' },
+  { q: 'q3', ctx: '台中・車少・超完車一律回中線｜跟現在的做法相比', big: '+52', unit: '次', slower: true, who: '換車道次數變多了',
+    precise: '每 100 台車各開 10 公里，合計多換 51.9 次・三組設定 48.7～56.2 次・20 次全部增加',
+    body: ['這次實驗沒辦法直接回答外側會不會塞爆，但量得到另一件事：一律回中線之後，大家換車道的次數大增。換算成一台車，大約<b>每開 20 公里多換一次車道</b>。', '急煞也變多：每 100 台車開 10 公里多 6.5 次。這位網友擔心的「進進出出」，在實驗裡確實出現了；但急煞次數只能比多或少，不能換算成車禍會不會增加。'] },
+  { q: 'q4', ctx: '台中・車少・內線沒有龜車｜跟現在的做法相比', big: '−4', unit: '秒', slower: false, who: '很趕的人變快了',
+    precise: '−3.5 秒・三組設定 −3.5～−4.7 秒・20 次有 17 次變快',
+    body: ['「後面有車就讓」的意思是：開到速限可以待在內線，但後面有車想開得更快，就切回中線讓他過。這其實是法條原本的意思：「不堵塞行車」才可以留在內線。', '照這樣開，很趕的人每 10 公里快了約 4 秒。代價由其他人分攤，換車道也變多（每 100 台車多 12.6 次）。', '要注意：這條規矩本來就是設計來讓後面想快的人先過，所以很趕的人變快，一部分是規矩本身的效果。'],
+    sub: [['想開快一點的人', '+4.9 秒'], ['乖乖開速限的人', '+1.1 秒']] },
 ];
 document.getElementById('qlist').innerHTML = ANSWERS.map((a, j) => `
  <article class="qa"><div>${commentHTML(a.q)}</div>
   <div class="ans"><span class="lbl">問題${'一二三四'[j]}・實驗答案</span>
-   <p class="big ${a.slower ? 'slower' : ''}">${a.big}<small>${a.unit}</small></p>
-   <p class="who">${a.who}</p>
+   <p class="ctx">${a.ctx}</p>
+   ${a.big ? `<p class="big ${a.slower ? 'slower' : 'faster'}">${a.big}<small>${a.unit}</small></p><p class="who">${a.who}</p><p class="precise">${a.precise}</p>` : `<p class="who">${a.who}</p><div class="chart" data-chart="${a.chart}"></div>`}
    ${a.body.map(p => `<p>${p}</p>`).join('')}
-   <div class="sub2">${a.sub.map(([k, v]) => `<span>${k}：<b>${v}</b></span>`).join('')}</div>
+   ${a.big && a.chart ? `<div class="chart" data-chart="${a.chart}"></div>` : ''}
+   ${a.sub ? `<div class="sub2">${a.sub.map(([k, v]) => `<span>${k}：<b>${v}</b></span>`).join('')}</div>` : ''}
    ${a.go ? `<a class="go" href="${a.go}">往下看這題的實驗畫面 ↓</a>` : '<span class="go" style="color:var(--mute-d)">這題的實驗畫面製作中</span>'}
   </div></article>`).join('');
 document.querySelectorAll('[data-cm]').forEach(el => el.innerHTML = commentHTML(el.dataset.cm));
+
+// ── 圖表：數字直接讀 data/summary.json（和 results/summary.csv 同一份） ──
+const NS_ = 'http://www.w3.org/2000/svg';
+const f1 = x => (x > 0.05 ? '+' : x < -0.05 ? '−' : '') + Math.abs(x).toFixed(1);
+fetch('data/summary.json').then(r => r.json()).then(SUM => {
+  const pick = (o) => SUM.find(r => r.flow === 1800 && Object.keys(o).every(k => k === 'share' ? Math.abs(r.share - o.share) < 1e-9 : r[k] === o[k]));
+  const turtle = (mode, site, off, metric) => pick({ mode, site, exp: '龜車不讓', rule: 'C', offset: off, share: 0.09, hold: 180, metric });
+  const CAL = ['擬真', '擬真｜次佳校準1', '擬真｜次佳校準2'];
+  // 圖一：龜車速度梯度，三站小圖
+  const g = document.getElementById('grad');
+  if (g) {
+    const LIMS = { 中壢: 100, 台中: 110, 岡山: 110 }, OFFS = [-20, -15, -10, -5, 0];
+    g.innerHTML = Object.keys(LIMS).map(site => {
+      const W = 300, H = 210, L = 34, R = 14, T = 16, B = 38, ymax = 20;
+      const X = k => L + k * (W - L - R) / 4, Y = v => T + (1 - v / ymax) * (H - T - B);
+      const main = OFFS.map(o => turtle('擬真', site, o, '超速10以上').median);
+      const band = OFFS.map(o => { const v = CAL.map(m => turtle(m, site, o, '超速10以上').median); return [Math.min(...v), Math.max(...v)]; });
+      let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${site}：龜車從速限減 20 開到速限，很趕的人每 10 公里多花 ${main.map(v => v.toFixed(1)).join('、')} 秒">`;
+      for (const v of [0, 5, 10, 15, 20]) svg += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="${v ? 'gl' : 'zl'}"/><text x="${L - 6}" y="${Y(v) + 4}" class="ax" text-anchor="end">${v}</text>`;
+      svg += `<path class="band" d="M${band.map((b, k) => `${X(k)},${Y(b[1])}`).join('L')}L${band.map((b, k) => `${X(k)},${Y(b[0])}`).reverse().join('L')}Z"/>`;
+      svg += `<polyline class="ln" points="${main.map((v, k) => `${X(k)},${Y(v)}`).join(' ')}"/>`;
+      main.forEach((v, k) => { svg += `<circle cx="${X(k)}" cy="${Y(v)}" r="4.5" class="${k === 4 ? 'dot lim' : 'dot'}"/>`; if (k === 0 || k === 4) svg += `<text x="${X(k) + (k ? -2 : 6)}" y="${Y(v) - 9}" class="vl" text-anchor="${k ? 'end' : 'start'}">+${v.toFixed(1)}</text>`; });
+      OFFS.forEach((o, k) => { svg += `<text x="${X(k)}" y="${H - 18}" class="ax${k === 4 ? ' strong' : ''}" text-anchor="middle">${LIMS[site] + o}</text>`; });
+      svg += `<text x="${X(4)}" y="${H - 3}" class="ax" text-anchor="middle">速限</text></svg>`;
+      return `<figure class="mini"><figcaption><b>${site}</b>（速限 ${LIMS[site]}）</figcaption>${svg}</figure>`;
+    }).join('');
+  }
+  // 橫條圖：0 在中間，正數（變慢）往右、負數（變快）往左
+  function bars(el, groups, lo, hi, unit, cap) {
+    const W = Math.max(300, Math.min(560, el.clientWidth || 520)), L = W < 440 ? 118 : 150, R = 66, rowH = 30, head = 28;
+    const rows = groups.reduce((n, gr) => n + gr.rows.length, 0), H = groups.length * head + rows * rowH + 22;
+    const X = v => L + (v - lo) / (hi - lo) * (W - L - R);
+    let y = 0, svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${groups.map(gr => gr.title + '：' + gr.rows.map(r => r[0] + ' ' + f1(r[1]) + unit).join('，')).join('；')}">`;
+    groups.forEach((gr, gi) => {
+      if (gr.title) { if (gi) y += 10; svg += `<text x="0" y="${y + 17}" class="gh">${gr.title}</text>`; y += head; }
+      for (const [lab, v, note] of gr.rows) {
+        const x0 = X(0), x1 = X(Math.max(lo, Math.min(hi, v))), cls = gr.neutral ? 'bn' : Math.abs(v) < 1 ? 'bm' : v > 0 ? 'br' : 'bp';
+        svg += `<text x="0" y="${y + 19}" class="rl">${lab}</text><rect x="${Math.min(x0, x1)}" y="${y + 7}" width="${Math.max(2, Math.abs(x1 - x0))}" height="16" rx="2" class="${cls}"/>`;
+        svg += `<text x="${v >= 0 ? x1 + 6 : x1 - 6}" y="${y + 20}" class="vl" text-anchor="${v >= 0 ? 'start' : 'end'}">${f1(v)}${note || ''}</text>`;
+        y += rowH;
+      }
+    });
+    svg += `<line x1="${X(0)}" x2="${X(0)}" y1="0" y2="${y}" class="zl"/><text x="${X(0) - 6}" y="${y + 16}" class="ax" text-anchor="end">← 變快</text><text x="${X(0) + 6}" y="${y + 16}" class="ax">變慢 →</text></svg>`;
+    el.innerHTML = svg + (cap ? `<p class="cap">${cap}</p>` : '');
+    el._draw = () => bars(el, groups, lo, hi, unit, cap);
+  }
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => document.querySelectorAll('.chart').forEach(c => c._draw && c._draw()), 200); });
+  const gEl = document.querySelector('[data-chart="groups"]');
+  if (gEl) bars(gEl, [{ title: '', rows: [['很趕的人', '超速10以上'], ['想開快一點的人', '超速10以內'], ['乖乖開速限的人', '開到速限'], ['開得比較慢的人', '比速限慢10以上']].map(([l, m]) => [l, turtle('擬真', '台中', -20, m).median, ' 秒']) }], -5, 20, ' 秒');
+  const pEl = document.querySelector('[data-chart="pleft"]');
+  if (pEl) {
+    const rule = (mode, m) => pick({ mode, site: '台中', exp: '規則', rule: 'B−A', offset: 0, share: 0, hold: 0, metric: m }).median;
+    const SET = [['擬真', '很少（校準值）'], ['擬真｜超車機率0.05', '偶爾'], ['擬真｜超車機率0.38', '常常']];
+    bars(pEl, [['很趕的人', '超速10以上', true], ['乖乖開速限的人', '開到速限', false]].map(([t, m, n]) => ({ title: `${t}・被擋住時往左超車`, neutral: n, rows: SET.map(([md, l]) => [l, rule(md, m), ' 秒']) })), -5, 25, ' 秒',
+      '很趕的人（灰色）：設得少就變慢、設得多就變快，方向會翻過來，所以不下結論。開速限的人：三種設定都沒有變快。另外兩站也是同樣的情形（岡山「常常」那組，開速限的人快了 0.1 秒）。');
+  }
+});
 // 留言牆
 const wall = document.getElementById('wall'), mob = innerWidth < 768;
-const SPOT = mob ? [[3, 4], [44, 10], [4, 50], [42, 56], [3, 63], [44, 70]] : [[40, 5], [69, 9], [46, 27], [74, 33], [44, 84], [72, 86]];
-['w1', 'q1', 'w2', 'q4', 'w3', 'q3'].forEach((k, j) => { const d = document.createElement('div'); d.innerHTML = commentHTML(k); const c = d.firstChild; c.style.left = SPOT[j][0] + '%'; c.style.top = SPOT[j][1] + '%'; wall.appendChild(c); });
+const SPOT = [[46, 14], [71, 17], [50, 32], [74, 36]];
+['w1', 'q1', 'w2', 'q4'].forEach((k, j) => { const d = document.createElement('div'); d.innerHTML = commentHTML(k); const c = d.firstChild; if (!mob) { c.style.left = SPOT[j][0] + '%'; c.style.top = SPOT[j][1] + '%'; } wall.appendChild(c); });
 // 影片：填了影片編號才可播放，點了才載入（不追蹤網址）
 const vf = document.getElementById('vframe'), vb = document.getElementById('vplay'), yt = vf.dataset.yt;
-if (!yt) { vb.disabled = true; document.getElementById('vlabel').textContent = '影片製作中，上架後會放在這裡'; document.getElementById('vnote').textContent = '影片版會用 12 分鐘講完整個實驗。'; }
-else vb.onclick = () => { vf.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0" title="影片版：內線開 110，誰變慢了？" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`; };
+if (!yt) document.getElementById('vsec').hidden = true; else document.getElementById('vsoon').hidden = true;
+if (yt) vb.onclick = () => { vf.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0" title="影片版：內線開 110，誰變慢了？" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`; };

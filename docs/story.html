@@ -89,6 +89,20 @@ h1{font-family:var(--serif);font-weight:700;font-size:3.75rem;white-space:nowrap
 .ans .go{display:inline-block;margin-top:.5rem;font-size:.875rem}
 .qs .cond{font-size:.8125rem;color:var(--mute);margin-top:1.25rem}
 
+.ctx{font-size:.8125rem;color:var(--mute);margin:.25rem 0 .5rem;line-height:1.6}
+.precise{font-size:.875rem;color:var(--mute);margin:-.25rem 0 .75rem;font-variant-numeric:tabular-nums}
+.big.faster{color:var(--paper)}
+.chart{margin:1rem 0 .5rem}
+.chart svg,.mini svg{width:100%;height:auto;display:block;font-family:var(--sans)}
+.chart .cap{font-size:.8125rem;color:var(--mute);margin:.5rem 0 0}
+svg .gl{stroke:#2c2823;stroke-width:1}svg .zl{stroke:#7a7366;stroke-width:1.5}
+svg .ax{fill:#a39b8b;font-size:12px}svg .ax.strong{fill:var(--paper);font-weight:700}
+svg .vl{fill:var(--paper);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+svg .rl{fill:var(--paper2);font-size:14px}svg .gh{fill:var(--paper);font-size:14px;font-weight:700}
+svg .band{fill:rgba(219,74,58,.2)}svg .ln{fill:none;stroke:var(--red);stroke-width:2.5}
+svg .dot{fill:var(--red)}svg .dot.lim{fill:var(--ink);stroke:var(--paper);stroke-width:2}
+svg .bn{fill:#7a7366}svg .br{fill:var(--red)}svg .bp{fill:var(--paper)}svg .bm{fill:#7a7366}
+
 /* 一句話結論 */
 .verdict{max-width:62rem;margin:5.5rem auto 0;padding:0 1.5rem}
 .verdict h2{font-family:var(--serif);font-weight:700;font-size:2.75rem;line-height:1.25;margin:0 0 .75rem}
@@ -100,7 +114,26 @@ h1{font-family:var(--serif);font-weight:700;font-size:3.75rem;white-space:nowrap
 .vtag.hot{border-color:var(--red);color:#f0a79c}
 .vq{font-size:1rem}
 .vcol .big{margin:.75rem 0 0}
-.vcond{font-size:.8125rem;color:var(--mute);margin-top:1rem}
+.vcond{font-size:.8125rem;color:var(--mute);margin-top:1rem;max-width:52em}
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:0 0 1.75rem;padding:0;list-style:none}
+.types li{border:1px solid var(--line);border-radius:.75rem;padding:.625rem .875rem;font-size:.875rem;color:var(--mute);line-height:1.5}
+.types b{display:block;color:var(--paper);font-size:1rem}
+.types .num{color:var(--paper2);font-variant-numeric:tabular-nums}
+.gradwrap{margin-top:2.5rem}
+.gradwrap h3{font-family:var(--serif);font-weight:700;font-size:1.375rem;margin:0 0 .25rem}
+.gradwrap>p{color:var(--paper2);margin:0 0 1rem;max-width:40em}
+#grad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.mini{margin:0;background:var(--ink2);border:1px solid var(--line);border-radius:.875rem;padding:.75rem .75rem .25rem}
+.mini figcaption{font-size:.875rem;color:var(--mute);margin:0 0 .25rem .25rem}.mini figcaption b{color:var(--paper)}
+.gradkey{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;font-size:.8125rem;color:var(--mute);margin-top:.75rem}
+.gradkey i{display:inline-block;vertical-align:middle;margin-right:.35rem}
+.soon{margin:1.25rem 0 0;font-size:.9375rem;color:var(--paper2)}
+.soon a{color:var(--paper);font-weight:700}
+#ctl{position:absolute;left:50%;transform:translateX(-50%);top:3.75rem;display:none;gap:.5rem}
+#ctl button{font:inherit;font-size:.8125rem;color:var(--paper);background:rgba(20,18,14,.9);border:1px solid #4a443b;border-radius:999px;padding:.2rem .8rem;cursor:pointer}
+#prog{position:absolute;left:1.5rem;top:1.35rem;display:flex;gap:.375rem;margin:0;padding:0;list-style:none;font-size:.75rem;color:var(--mute-d)}
+#prog li{border-top:2px solid var(--line);padding-top:.25rem;width:5.5rem}
+#prog li.on{border-color:var(--red);color:var(--paper2)}
 
 /* 捲動敘事 */
 .scrolly{position:relative;margin-top:6rem}
@@ -116,9 +149,9 @@ h1{font-family:var(--serif);font-weight:700;font-size:3.75rem;white-space:nowrap
 #wall .cm.on{opacity:1;transform:none}
 #wall .cm .cm-t{font-size:.9375rem}
 .steps{position:relative;z-index:2;margin-top:-100vh;margin-top:-100svh}
-.step{min-height:100vh;min-height:100svh;display:flex;align-items:flex-start;padding:11vh 1.5rem 0}
-.step:first-child{min-height:130vh}
-.step:last-child{min-height:170vh}
+.step{min-height:85vh;min-height:85svh;display:flex;align-items:flex-start;padding:14vh 1.5rem 0}
+.step:first-child{min-height:100vh;min-height:100svh}
+.step:last-child{min-height:125vh;min-height:125svh}
 .card{width:26rem;max-width:100%;background:rgba(14,13,10,.95);border:1px solid var(--line);border-radius:1rem;padding:1.375rem 1.5rem;box-shadow:0 20px 40px -20px rgba(0,0,0,.8)}
 .card h3{font-family:var(--serif);font-weight:700;font-size:1.5rem;line-height:1.35;margin:0 0 .75rem}
 .card .lbl{display:block;font-size:.8125rem;color:var(--mute);margin:0 0 .5rem}
@@ -145,12 +178,13 @@ footer{max-width:46rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px s
  .intro{margin-top:-6rem}
  .qs>h2,.end h2{font-size:1.625rem}
  .qa{grid-template-columns:1fr;gap:1rem;padding:1.75rem 0}
- .vgrid{grid-template-columns:1fr}.verdict h2{font-size:2rem}.vcol{padding:1.25rem}
+ .vgrid,#grad{grid-template-columns:1fr}.types{grid-template-columns:repeat(2,minmax(0,1fr))}#prog{display:none}#ctl{top:3.25rem}
+ #wall .cm{left:4%;right:4%;top:3.5rem;width:auto!important}.verdict h2{font-size:2rem}.vcol{padding:1.25rem}
  .big{font-size:3.25rem}.who{font-size:1.125rem}
  .step{align-items:flex-end;padding:0 1rem 2rem}
  .card{width:100%;padding:1.125rem 1.25rem}
  .card h3{font-size:1.25rem}
- #wall .cm{width:12.5rem;padding:.625rem .75rem}
+ #wall .cm{padding:.625rem .75rem}
  #wall .cm .cm-t{font-size:.8125rem}
  #lost{top:4rem;bottom:auto;right:1rem}#lost b{font-size:2.25rem}
  .mast{padding:.75rem 1rem}
@@ -171,9 +205,48 @@ footer{max-width:46rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px s
  <p class="dek">上一支影片底下，兩千多則留言在吵同一件事。我們把大家問得最多的四個問題挑出來，用國道一號的真實資料做了一個電腦實驗，一題一題回答。</p>
  <div class="byline"><span>文、實驗：<b>fOx Hsiao</b></span><span>2026 年 12 月</span><span>可互動・約 6 分鐘</span></div>
  <p class="fixed">這次實驗由 Claude 和 OpenAI 最新的模型建置並互相檢核，資料完全開源，歡迎下載驗證並延伸使用</p>
+ <p class="soon" id="vsoon">影片版製作中，<a href="https://www.youtube.com/@foxh?sub_confirmation=1">訂閱 fOx Hsiao 頻道</a>，上架不錯過。</p>
 </div>
 
-<section class="video" aria-label="影片版">
+
+
+<section class="verdict" aria-labelledby="vdh">
+ <h2 id="vdh">開 90 又不讓，最先拖慢的是想開快的人</h2>
+ <p class="vlead">留言裡罵的「龜車」，多半開 90 公里左右；吵得最兇的，卻是「開到 110 能不能待在內線」。先把話說清楚：這裡的<b>龜車</b>，指的是開在內線、沒在超車、後面有車想過卻不讓的車。我們讓它開不同速度、待在內線 3 分鐘不讓，看後面的人多花幾秒。</p>
+ <ul class="types" aria-label="四種駕駛（以速限 110 為例）">
+  <li><b>很趕的人</b>想開 <span class="num">120 以上</span></li>
+  <li><b>想開快一點的人</b>想開 <span class="num">110～120</span></li>
+  <li><b>乖乖開速限的人</b>想開 <span class="num">100～110</span></li>
+  <li><b>開得比較慢的人</b>想開 <span class="num">100 以下</span></li>
+ </ul>
+ <div class="vgrid">
+  <div class="vcol">
+   <span class="vtag hot">龜車開 90、待在內線不走</span>
+   <p class="ctx">台中・車少・跟同一批龜車會讓相比</p>
+   <p class="big slower">+14<small>秒</small></p>
+   <p class="who">很趕的人，每 10 公里多花的時間</p>
+   <p class="precise">14.5 秒・三組設定 14.5～19.6 秒</p>
+   <p>這種車本來就違規：法條只讓「以該路段最高速限行駛」的小型車留在內線，開 90 不在例外裡。</p>
+  </div>
+  <div class="vcol">
+   <span class="vtag">龜車開 110、待在內線不走</span>
+   <p class="ctx">台中・車少・跟同一批龜車會讓相比</p>
+   <p class="big slower">+5<small>秒</small></p>
+   <p class="who">很趕的人，每 10 公里多花的時間</p>
+   <p class="precise">4.7 秒・三組設定 3.1～4.7 秒</p>
+   <p>有影響，但只有開 90 的三分之一左右。法條允許它待著，前提是「不堵塞行車」。</p>
+  </div>
+ </div>
+ <div class="gradwrap">
+  <h3>龜車開得越快，拖累越小</h3>
+  <p>同一個實驗換三個地點、五種龜車速度。三站的方向一樣：龜車越慢，很趕的人多花越多時間；中間幾格不一定每格都往下掉。</p>
+  <div id="grad"></div>
+  <div class="gradkey"><span><i style="width:1.25rem;height:2.5px;background:var(--red)"></i>很趕的人每 10 公里多花的秒數</span><span><i style="width:1rem;height:.75rem;background:rgba(219,74,58,.2)"></i>三組設定的範圍</span><span>橫軸：龜車開的速度</span></div>
+ </div>
+ <p class="vcond">車少時段（每小時 1,800 台）。每個數字都是同一批車跑兩次、只改龜車讓不讓；換 20 批不同的車各跑一次，取最中間的結果（中位數）。「三組設定」是三組都對得上真實車道比例的換道參數，範圍越寬，代表我們越不確定。</p>
+</section>
+
+<section class="video" id="vsec" aria-label="影片版">
  <!-- 影片上架後，把 YouTube 影片編號填進 data-yt -->
  <div class="vframe" id="vframe" data-yt="">
   <img src="img/hero-800.jpg" alt="" loading="lazy">
@@ -182,38 +255,20 @@ footer{max-width:46rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px s
  <div class="vmeta"><span id="vnote">不想讀字的話，影片版用 12 分鐘講完整個實驗。</span><a class="pill sub" href="https://www.youtube.com/@foxh?sub_confirmation=1">訂閱 fOx Hsiao 頻道</a></div>
 </section>
 
-<section class="verdict" aria-labelledby="vdh">
- <h2 id="vdh">拖慢大家的，是開 90 還不走的車</h2>
- <p class="vlead">留言裡罵的「龜車」，多半開 90 公里左右；吵得最兇的，卻是「開到 110 能不能待在內線」。我們用同一個方法量這兩種車：讓它們待在內線 3 分鐘不讓，看後面很趕的人多花幾秒。</p>
- <div class="vgrid">
-  <div class="vcol">
-   <span class="vtag hot">開 90、待在內線不走</span>
-   <p class="big slower">+14<small>秒</small></p>
-   <p class="who">很趕的人，每 10 公里多花的時間</p>
-   <p>這種車本來就違規：法條只讓「以該路段最高速限行駛」的小型車留在內線，開 90 不在例外裡。</p>
-  </div>
-  <div class="vcol">
-   <span class="vtag">開 110、待在內線不走</span>
-   <p class="big slower">+5<small>秒</small></p>
-   <p class="who">很趕的人，每 10 公里多花的時間</p>
-   <p>有影響，但只有開 90 的三分之一左右。法條允許它待著，前提是「不堵塞行車」。</p>
-  </div>
- </div>
- <p class="vcond">國道一號台中段、車少時段（每小時 1,800 台）。對照組是同一批車、照規矩會讓；換 20 批不同的車，取中位數。</p>
-</section>
-
 <section class="qs" aria-labelledby="qsh">
  <h2 id="qsh">四則留言，實驗怎麼回答</h2>
  <p>問題都來自上一支影片在 YouTube、Instagram、Facebook 的留言，我們只引用內容，不列帳號。答案先講結論，下面再一段一段帶你看實驗怎麼跑。</p>
  <div id="qlist"></div>
- <p class="cond">以上數字：國道一號台中段（速限 110）、車少時段（每小時 1,800 台），同一批車各跑兩次、只改一件事，換 20 批不同的車取中位數。開這 10 公里大約要 5 分半。</p>
+ <p class="cond">以上數字：國道一號台中段（速限 110）、車少時段（每小時 1,800 台），同一批車各跑兩次、只改一件事，換 20 批不同的車各跑一次，取最中間的結果（中位數）。開這 10 公里大約要 5 分半。</p>
 </section>
 
 <section class="scrolly">
  <div class="stage">
   <canvas id="road" aria-label="模擬國道車流的俯瞰動畫"></canvas>
   <div id="wall" aria-hidden="true"></div>
+  <ol id="prog" aria-hidden="true"><li class="on">1 留言在吵</li><li>2 真實的路</li><li>3 跟拍一台車</li></ol>
   <div id="hud"><i></i><span id="hudT">準備路上的車…</span></div>
+  <div id="ctl"><button type="button" id="bPause">暫停</button><button type="button" id="bReplay">重播</button></div>
   <div id="lost" aria-live="polite"><b id="lostN">+0.0 秒</b><span>這台車已經多花的時間</span></div>
  </div>
  <div class="steps">
@@ -234,8 +289,9 @@ footer{max-width:46rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px s
    <div data-cm="q1"></div>
    <h3>內線龜車，到底拖慢了誰？</h3>
    <p>讓內線出現幾台<span class="hl">開 90 公里左右、又待著不走</span>的車<span class="key"></span>。</p>
-   <p>跟著這台<b>想開 <span id="tWish">125</span></b> 的車。虛線框<span class="ghost"></span>是<b>同一台車</b>：在沒有龜車的那次模擬裡，牠這時候會開到的位置。</p>
-   <p>兩台之間拉開的距離，就是牠被拖慢的時間。</p>
+   <p>跟著這台<b>想開 <span id="tWish">125</span></b> 的車。虛線框<span class="ghost"></span>是<b>同一台車</b>：在龜車照規矩會讓的那次模擬裡，它這時候會開到的位置。</p>
+   <p>兩台之間拉開的距離，就是它被拖慢的時間。</p>
+   <p class="note">這台是被拖得最久的其中一台。所有很趕的人合起來看，中位數是每 10 公里多 14.5 秒。</p>
   </div></div>
  </div>
 </section>

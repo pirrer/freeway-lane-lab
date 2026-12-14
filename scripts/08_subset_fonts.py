@@ -1,4 +1,4 @@
-"""把台北黑體（Taipei Sans TC Beta，SIL Open Font License 1.1）切成只含網頁用到的字，供 docs/story.html 使用。
+"""把台北黑體（Taipei Sans TC Beta，SIL Open Font License 1.1）切成只含網頁用到的字，供 docs/story.html 與 index.html 使用。
 
 用法：python scripts/08_subset_fonts.py
 字體原檔（不進 git）：raw/fonts/TaipeiSansTCBeta-Bold.ttf、TaipeiSansTCBeta-Regular.ttf
@@ -9,7 +9,7 @@ from pathlib import Path
 from fontTools.ttLib import TTFont
 from fontTools import subset
 R=Path(__file__).resolve().parent.parent;D=R/'docs';O=D/'fonts';O.mkdir(exist_ok=True)
-text=''.join((D/n).read_text(encoding='utf-8') for n in ('story.html','story-ui.js','story.js'))
+text=''.join((D/n).read_text(encoding='utf-8') for n in ('story.html','story-ui.js','story.js','index.html'))
 chars=''.join(sorted(set(text)|set('0123456789+−-≈.,，。、：；？！「」（）%秒次台公里分鐘批')))
 for src,w in (('TaipeiSansTCBeta-Bold.ttf',700),('TaipeiSansTCBeta-Regular.ttf',400)):
     f=TTFont(R/'raw'/'fonts'/src)

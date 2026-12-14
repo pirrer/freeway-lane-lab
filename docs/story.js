@@ -18,9 +18,21 @@
       }
     };
   }
-  // 從幾批車裡挑一台「想超速、被龜車拖最久」的車來跟拍
+  // 跟拍的車：從前 3 批車裡挑「想超速 12～22 公里、被龜車拖最久」的一台。
+  // 挑選結果是第 1 批的第 250 台（scripts 外用同一段程式算過），先直接驗這台；條件不符才重新搜尋。
+  const ok = (made, stick, A, B, i) => {
+    const w = made.cars.wish[i] * 3.6;
+    if (!made.measured[i] || stick[i] || made.cars.typ[i] || w < LIM + 12 || w > LIM + 22) return null;
+    if (made.cars.arr[i] < REC0 + 60 || B.end[i] > REC1 - 30) return null;
+    const d = B.end[i] - A.end[i]; return d > 8 && d < 60 ? d : null;
+  };
+  const prep = seed => { const made = makeCars(S, SITE, FLOW, seed, 0.09, -20), N = made.cars.arr.length;
+    const stick = new Uint8Array(N); for (const i of made.locked) stick[i] = 1; return { made, stick, N }; };
   let best = null;
-  for (let seed = 0; seed < 3; seed++) {
+  { const { made, stick, N } = prep(1);
+    if (N > 250) { const A = sim(made.cars, 2, P.lane.rate, new Uint8Array(N), 180, null, opt), B = sim(made.cars, 2, P.lane.rate, stick, 180, null, opt);
+      const d = ok(made, stick, A, B, 250); if (d) best = { seed: 1, i: 250, d, made, stick }; } }
+  if (!best) for (let seed = 0; seed < 3; seed++) {
     const made = makeCars(S, SITE, FLOW, seed, 0.09, -20), N = made.cars.arr.length;
     const none = new Uint8Array(N), stick = new Uint8Array(N); for (const i of made.locked) stick[i] = 1;
     const A = sim(made.cars, 2, P.lane.rate, none, 180, null, opt);
@@ -42,7 +54,7 @@
   }
   const tgtWish = Math.round(cars.wish[tgt] * 3.6);
   document.getElementById('tWish').textContent = tgtWish;
-  // 跟拍時間：從牠開始落後前 15 秒，到離開路段
+  // 跟拍時間：從這台車開始落後前 15 秒，到離開路段
   const bx = s => { if (s < 0) return -Infinity; const v = run.base.X[s * N + tgt]; return isFinite(v) ? v : (REC0 + s * DT < run.base.entry[tgt] + 1 ? -Infinity : Infinity); }, sx_ = s => run.slow.X[s * N + tgt];
   function baseTimeAt(xq) { // 沒有龜車那次，這台車開到 xq 的時間
     let lo = 0, hi = NS - 1;
@@ -56,12 +68,23 @@
     if (REC0 + s * DT - baseTimeAt(xs) > 0.4) { follow0 = Math.max(follow0, REC0 + s * DT - 15); break; }
   }
   const follow1 = Math.min(run.slow.end[tgt] - 1, REC1 - 2);
+  let lagPeak = follow1 - 1, lagMax = -1;
+  for (let s = Math.ceil((follow0 - REC0) / DT); REC0 + s * DT < follow1; s++) {
+    const xs = sx_(s); if (!isFinite(xs)) continue; const lag = REC0 + s * DT - baseTimeAt(xs);
+    if (lag > lagMax) { lagMax = lag; lagPeak = REC0 + s * DT; }
+  }
   hud.textContent = '國道一號台中段・每小時 1,800 台';
 
   // ── 畫面 ──
   const cv = document.getElementById('road'), ctx = cv.getContext('2d');
   const lostBox = document.getElementById('lost'), lostN = document.getElementById('lostN');
-  let step = 0, t = 700, camX = 0, last = performance.now(), labels = [], fade = 1;
+  let step = 0, t = 700, camX = 0, last = performance.now(), labels = [], fade = 1, paused = false;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, MOB = innerWidth < 768, FONT = '"Story Sans","Noto Sans TC",system-ui';
+  const bPause = document.getElementById('bPause'), ctl = document.getElementById('ctl');
+  bPause.onclick = () => { paused = !paused; bPause.textContent = paused ? '播放' : '暫停'; };
+  document.getElementById('bReplay').onclick = () => { t = follow0; fade = 0; paused = false; bPause.textContent = '暫停'; };
+  if (RM) { paused = true; bPause.textContent = '播放'; }
+  let wallTimer = 0;
   const pos = (R, i, tt) => {
     const f = (tt - REC0) / DT, s0 = Math.floor(f), a = f - s0;
     if (s0 < 0 || s0 >= NS - 1) return null;
@@ -72,9 +95,16 @@
   function setStep(k) {
     if (k === step) return;
     step = k; fade = 0;
-    if (k === 2) { t = follow0; } else if (t > 1150 || t < 600) t = 700;
+    if (k === 2) { t = RM ? lagPeak : follow0; } else if (t > 1150 || t < 600) t = 700;
     labels = [];
-    document.querySelectorAll('#wall .cm').forEach((q, j) => { clearTimeout(q._t); if (k === 0) q._t = setTimeout(() => q.classList.add('on'), 250 + j * 350); else q.classList.remove('on'); });
+    document.querySelectorAll('#prog li').forEach((li, j) => li.classList.toggle('on', j <= k));
+    ctl.style.display = k === 2 ? 'flex' : 'none';
+    const cms = [...document.querySelectorAll('#wall .cm')];
+    clearInterval(wallTimer); cms.forEach(q => { clearTimeout(q._t); q.classList.remove('on'); });
+    if (k === 0) {
+      if (MOB) { let j = 0; const show = () => { cms.forEach((q, n) => q.classList.toggle('on', n === j)); j = (j + 1) % cms.length; }; show(); if (!RM) wallTimer = setInterval(show, 2600); }
+      else cms.forEach((q, j) => { q._t = setTimeout(() => q.classList.add('on'), RM ? 0 : 250 + j * 350); });
+    }
     lostBox.style.opacity = k === 2 ? 1 : 0;
     hud.textContent = k === 2 ? '有內線龜車的那一次・畫面快轉 3 倍' : '國道一號台中段・每小時 1,800 台';
   }
@@ -100,10 +130,10 @@
     // 時間與鏡頭
     const R = step === 2 ? run.slow : run.base;
     if (step === 2) {
-      t += dtw * 3; if (t > follow1) { t = follow0; fade = 0; }
+      if (!paused) { t += dtw * 3; if (t > follow1) { t = follow0; fade = 0; } }
       const p = pos(R, tgt, t); if (p) camX = p[0] + meters * (mobile ? 0.05 : 0.12);
     } else {
-      t += dtw * 1.5; if (t > 1150) t = 700;
+      if (!RM) { t += dtw * 1.5; if (t > 1150) t = 700; }
       camX = 1200 + (t - 700) * 30.5;
     }
     fade = Math.min(1, fade + dtw * 4);
@@ -122,11 +152,12 @@
       ctx.fillRect(W / 2 + m * sxm, top + l * LH - 1, 10 * sxm, 2);
     }
     // 車道名稱
-    ctx.globalAlpha = fade * 0.9; ctx.font = '600 12px "Noto Sans TC",system-ui'; ctx.fillStyle = '#8c8577';
+    ctx.globalAlpha = fade * 0.9; ctx.font = '600 12px ' + FONT; ctx.fillStyle = '#8c8577';
     ['內線', '中線', '外線'].forEach((nm, k) => { ctx.fillStyle = 'rgba(12,11,9,.75)'; ctx.fillRect(10, top + k * LH + LH / 2 - 10, 38, 20); ctx.fillStyle = '#a39b8b'; ctx.fillText(nm, 17, top + k * LH + LH / 2 + 4); });
     ctx.globalAlpha = fade;
     // 里程（每 100 公尺）
-    ctx.fillStyle = 'rgba(163,155,139,.8)'; ctx.font = '12px system-ui';
+    ctx.fillStyle = 'rgba(163,155,139,.8)'; ctx.font = '12px ' + FONT;
+    ctx.fillText('車往右開 →', W - 84, top - LH * 0.45 - 8);
     for (let k = Math.ceil((camX - meters / 2) / 100) * 100; k < camX + meters / 2; k += 100) {
       const px = (k - camX) * sxm + W / 2; ctx.fillRect(px, top + 3 * LH + LH * 0.45, 1, 6);
       if (k % 500 === 0) ctx.fillText((k / 1000).toFixed(1) + ' 公里', px + 4, top + 3 * LH + LH * 0.45 + 14);
@@ -165,13 +196,21 @@
       if (g && p) {
         const gx = (g[0] - camX) * sxm + W / 2;
         if (gx < W + 40) drawCar(Math.min(gx, W - 4), g[1], Math.max(LH * 0.85, 4.6 * sxm), '#f1ece1', 0.9, true);
-        if (gx > W - 4) { ctx.globalAlpha = fade; ctx.fillStyle = '#f1ece1'; ctx.font = '13px system-ui'; ctx.textAlign = 'right'; ctx.fillText('沒被擋的牠在更前面 →', W - 8, top + g[1] * LH - 8); ctx.textAlign = 'left'; }
+        if (gx > W - 4) { ctx.globalAlpha = fade; ctx.fillStyle = '#f1ece1'; ctx.font = '13px ' + FONT; ctx.textAlign = 'right'; ctx.fillText('沒被擋的這台車在更前面 →', W - 8, top + g[1] * LH - 8); ctx.textAlign = 'left'; }
+        const px = (p[0] - camX) * sxm + W / 2, gap = g[0] - p[0];
+        if (gap > 3) { // 兩台之間畫一條虛線，標出落後幾公尺
+          const yy = top + 3 * LH + LH * 0.2, x2 = Math.min(gx, W - 4);
+          ctx.globalAlpha = fade; ctx.strokeStyle = '#db4a3a'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(px, yy); ctx.lineTo(x2, yy); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = '#f0a79c'; ctx.font = '600 12px ' + FONT; ctx.textAlign = 'center';
+          ctx.fillText('落後 ' + Math.round(gap) + ' 公尺', (px + x2) / 2, yy - 6); ctx.textAlign = 'left';
+        }
         const lost = Math.max(0, t - baseTimeAt(p[0]));
         lostN.textContent = '+' + lost.toFixed(1) + ' 秒';
       }
     }
     // 標籤
-    ctx.globalAlpha = fade; ctx.font = '600 13px system-ui'; ctx.textAlign = 'center';
+    ctx.globalAlpha = fade; ctx.font = '600 13px ' + FONT; ctx.textAlign = 'center';
     for (const [x, y, s, hi] of tags) {
       const w = ctx.measureText(s).width + 14, yy = y - 4;
       ctx.fillStyle = hi ? '#f1ece1' : 'rgba(22,20,15,.95)'; ctx.beginPath(); ctx.roundRect(x - w / 2, yy - 22, w, 20, 6); ctx.fill();
