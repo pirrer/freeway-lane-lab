@@ -3,161 +3,265 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>國道超車道模擬實驗｜自己跑跑看</title>
-<meta name="description" content="用高公局國道一號真實偵測器資料設定車流，自己調整 110 例外與內線慢車，看守速限與想超速的人各多花幾秒。">
+<title>國道內線開 110 不讓，誰變慢了？｜自己跑跑看</title>
+<meta name="description" content="用電腦做一條照真實國道設定的路，自己選情況，看大家開 10 公里多花幾秒。">
 <style>
-:root{--ink:#0c0b09;--paper:#f1ece1;--red:#db4a3a;--mute:#968f80;--line:#2a2723}
+:root{--ink:#0c0b09;--panel:#16140f;--panel2:#1e1b16;--paper:#f1ece1;--red:#db4a3a;--mute:#a39b8b;--line:#2e2a24}
 *{box-sizing:border-box}
-body{margin:0;background:var(--ink);color:var(--paper);font-family:"Taipei Sans TC Beta","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.6}
-main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
-h1{font-size:clamp(26px,4.5vw,40px);margin:0 0 6px;font-weight:900;letter-spacing:.02em}
-h1 em{font-style:normal;background:var(--red);padding:0 .2em}
-h2{font-size:22px;margin:38px 0 10px;font-weight:800}
-p{margin:.4em 0}
-.lead{color:var(--paper);font-size:17px}
-.muted{color:var(--mute);font-size:14px}
-.panel{border:1px solid var(--line);border-radius:6px;padding:16px;margin-top:16px}
-.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 22px}
-label{display:block;font-size:15px}
-select,input[type=range]{width:100%;margin-top:6px}
-select{background:#1a1815;color:var(--paper);border:1px solid var(--line);padding:6px;border-radius:4px;font-size:15px}
-.toggle{display:flex;gap:6px;margin-top:6px}
-.toggle button{flex:1;background:#1a1815;color:var(--paper);border:1px solid var(--line);padding:7px 4px;border-radius:4px;font-size:14px;cursor:pointer}
-.toggle button.on{background:var(--paper);color:var(--ink);font-weight:700}
-.val{color:var(--red);font-weight:700}
-#run{margin-top:16px;width:100%;background:var(--red);color:var(--paper);border:0;padding:12px;font-size:18px;font-weight:800;border-radius:5px;cursor:pointer}
-#run:disabled{opacity:.5;cursor:wait}
-canvas{width:100%;display:block;background:#15130f;border-radius:4px}
-.roadlabel{font-size:14px;color:var(--mute);margin:10px 0 4px;display:flex;justify-content:space-between}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
-th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:1rem;line-height:1.7}
+::selection{background:var(--red);color:var(--paper)}
+main{max-width:60rem;margin:0 auto;padding:0 1.25rem 4rem}
+.hero{position:relative;margin:0}
+.hero img{display:block;width:100%;height:clamp(14rem,42vw,30rem);object-fit:cover;object-position:50% 60%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(12,11,9,0) 45%,rgba(12,11,9,.85) 88%,#0c0b09)}
+.hero figcaption{position:absolute;right:1.25rem;top:.75rem;text-shadow:0 1px 3px #000;color:#e6dfd2;z-index:1;font-size:.75rem;color:var(--mute)}
+.head{position:relative;margin-top:-4.5rem;z-index:1}
+h1{font-size:2.25rem;line-height:1.25;margin:0 0 .75rem;font-weight:900;letter-spacing:.01em;text-wrap:balance}
+h2{font-size:1.5rem;line-height:1.35;margin:3.5rem 0 .5rem;font-weight:800}
+h3{font-size:1.125rem;margin:0 0 .25rem;font-weight:700}
+p{margin:.5rem 0}
+.lead{font-size:1.125rem;max-width:40em}
+.note{color:var(--mute);font-size:.9375rem}
+.fixed{background:var(--panel2);border:1px solid var(--line);border-radius:.75rem;padding:.875rem 1.125rem;margin:1.25rem 0 0}
+a{color:var(--paper);text-underline-offset:.2em}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.steps{display:flex;gap:1.5rem;flex-wrap:wrap;margin:1.5rem 0 0;padding:0;list-style:none;color:var(--mute);font-size:.9375rem}
+.steps b{color:var(--paper)}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));gap:.75rem;margin-top:1rem}
+.q button{text-align:left;background:var(--panel);color:var(--paper);border:1px solid var(--line);border-radius:.75rem;padding:1rem 1.125rem;font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.q button:hover{border-color:#5a5247}
+.q button[aria-pressed=true]{border-color:var(--paper);background:var(--panel2)}
+.q .t{display:block;font-weight:800;font-size:1.0625rem;line-height:1.4}
+.q .d{display:block;color:var(--mute);font-size:.875rem;margin-top:.25rem;line-height:1.5}
+details{margin-top:1rem;border:1px solid var(--line);border-radius:.75rem;background:var(--panel)}
+summary{cursor:pointer;padding:.75rem 1.125rem;color:var(--mute);font-size:.9375rem}
+summary:hover{color:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem 1.5rem;padding:.25rem 1.125rem 1.25rem}
+.f{font-size:.9375rem}
+.f>span{display:block;margin-bottom:.375rem}
+select{width:100%;background:var(--panel2);color:var(--paper);border:1px solid var(--line);border-radius:.5rem;padding:.5rem;font:inherit}
+input[type=range]{width:100%;accent-color:var(--red)}
+.seg{display:flex;gap:.375rem;flex-wrap:wrap}
+.seg button{flex:1 1 auto;background:var(--panel2);color:var(--paper);border:1px solid var(--line);border-radius:.5rem;padding:.4rem .6rem;font:inherit;font-size:.875rem;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:700}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.v{font-weight:700;font-variant-numeric:tabular-nums}
+.summary{margin:1.25rem 0 0;font-size:1rem}
+.summary b{font-weight:700}
+#run{margin-top:1rem;width:100%;background:#b8382a;color:var(--paper);border:0;border-radius:.75rem;padding:.9rem;font:inherit;font-size:1.125rem;font-weight:800;cursor:pointer;transition:filter .15s}
+#run:hover{filter:brightness(1.08)}
+#run:disabled{opacity:.55;cursor:progress}
+#status{min-height:1.7em}
+.result{margin-top:2rem;border:1px solid var(--line);border-radius:.75rem;background:var(--panel);padding:1.25rem 1.25rem 1rem}
+.result[hidden]{display:none}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5rem,1fr));gap:.75rem;margin:1rem 0}
+.who div{background:var(--panel2);border-radius:.625rem;padding:.75rem .875rem}
+.who .n{display:block;font-size:1.75rem;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+.who .n small{display:block;font-size:.8125rem;font-weight:400;color:var(--mute);margin-top:.125rem}
+.slower{color:var(--red)}
+.same{color:var(--mute)}
+.who .l{display:block;font-size:.875rem;color:var(--mute)}
+.extra{font-size:.9375rem;margin:.25rem 0}
+.road{margin-top:1.25rem}
+.road .lab{display:flex;justify-content:space-between;gap:1rem;font-size:.875rem;color:var(--mute);margin:.75rem 0 .25rem}
+canvas{width:100%;height:6.5rem;display:block;background:#12100c;border-radius:.5rem}
+.legend{display:flex;gap:1.25rem;flex-wrap:wrap;font-size:.8125rem;color:var(--mute);margin-top:.5rem}
+.legend i{display:inline-block;width:.75rem;height:.4rem;margin-right:.375rem;vertical-align:middle;border-radius:1px}
+.tabs{display:flex;gap:.375rem;margin:.75rem 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9375rem}
+th,td{padding:.6rem .5rem;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
 th:first-child,td:first-child{text-align:left}
-th{color:var(--mute);font-weight:400}
-.pos{color:var(--red)}
-.big{font-size:20px;font-weight:800}
-.legend span{display:inline-block;margin-right:14px}
-.dot{display:inline-block;width:12px;height:6px;margin-right:5px;vertical-align:middle}
-footer{margin-top:40px;color:var(--mute);font-size:14px}
-a{color:var(--paper)}
-.fixed{border-left:3px solid var(--red);padding-left:12px;margin:18px 0}
+thead th{color:var(--mute);font-weight:400;font-size:.875rem}
+td .c{display:block;font-size:.75rem;color:var(--mute)}
+.tablewrap{overflow-x:auto}
+#official{min-width:36rem}
+#official td span:first-child,#official td:nth-child(2){white-space:nowrap}
+#official td:first-child{min-width:8rem}
+ul.plain{padding-left:1.25rem;max-width:44em}
+ul.plain li{margin:.375rem 0}
+footer{margin-top:3.5rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--mute);font-size:.875rem}
+.swipe{display:none}
+@media (max-width:40rem){.swipe{display:block}h1{font-size:1.75rem}h2{font-size:1.3rem}.who .n{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<figure class="hero" style="margin:0"><img src="img/hero-1600.jpg" srcset="img/hero-800.jpg 800w, img/hero-1600.jpg 1600w" sizes="100vw" width="1600" height="733" alt="駕駛視角：前方一台紅色轎車開在國道最內側車道"><figcaption>電腦 3D 示意畫面</figcaption></figure>
 <main>
-<h1>國道內線開 110 不讓，<em>誰</em>變慢了？</h1>
-<p class="lead">用高公局國道一號三個測站的真實資料設定車流，自己改規則，看同一批車多花或少花幾秒。</p>
+<div class="head">
+<h1>國道內線開 110 不讓，誰變慢了？</h1>
+<p class="lead">我們用電腦做了一條 10 公里長、三個車道的國道。路上的車有多少、想開多快，都照國道一號真實的偵測器和 ETC 資料設定。你選一種情況，電腦會讓<b>同一批車</b>各跑一次「現在的做法」和「你選的情況」，再算每種人開這 10 公里多花或少花幾秒。</p>
 <p class="fixed">這次實驗由 Claude 和 OpenAI 最新的模型建置並互相檢核，資料完全開源，歡迎下載驗證並延伸使用</p>
+</div>
 
-<div class="panel">
- <div class="controls">
-  <label>測站
+<ol class="steps">
+ <li><b>1.</b> 選一個你想知道的問題</li>
+ <li><b>2.</b> 按「開始實驗」，大約 5 秒</li>
+ <li><b>3.</b> 看誰變慢、誰變快，下面還有車流動畫</li>
+</ol>
+
+<h2>你想知道哪一個？</h2>
+<div class="q" id="q" role="group" aria-label="選一個問題">
+ <button data-p="noexc" aria-pressed="true"><span class="t">規定超完車一律回中線，大家會比較快嗎？</span><span class="d">把「開到速限可以待內線」這條例外拿掉</span></button>
+ <button data-p="slow" aria-pressed="false"><span class="t">內線有龜車不走，誰被拖慢？</span><span class="d">一部分開不到速限的車，待在內線 3 分鐘</span></button>
+ <button data-p="near" aria-pressed="false"><span class="t">龜車自以為開到速限，其實差 5 公里呢？</span><span class="d">龜車開到「速限減 5」，例如 110 的路開 105</span></button>
+ <button data-p="yield" aria-pressed="false"><span class="t">改成「後面有車就讓」，會怎樣？</span><span class="d">開到速限可以待內線，但後面有更快的車就回中線</span></button>
+</div>
+
+<details id="adv">
+ <summary>想自己調更多設定（地點、車多車少、龜車多少）</summary>
+ <div class="grid">
+  <label class="f"><span>地點</span>
    <select id="site"><option value="中壢">中壢（速限 100）</option><option value="台中" selected>台中（速限 110）</option><option value="岡山">岡山（速限 110）</option></select>
   </label>
-  <label>車流量
-   <select id="flow"><option value="1800">車少（每小時 1,800 輛）</option><option value="3600" selected>車多（每小時 3,600 輛）</option></select>
+  <label class="f"><span>車多還是車少</span>
+   <select id="flow"><option value="1800" selected>車少：每小時 1,800 台（清晨、深夜）</option><option value="3600">車多：每小時 3,600 台（快要開始慢下來）</option></select>
   </label>
-  <label>開到速限可以留內線（110 例外）
-   <div class="toggle" id="exc"><button data-v="1" class="on">保留（現行）</button><button data-v="0">拿掉</button></div>
-  </label>
-  <label>內線慢車（開不到速限還不走）
-   <div class="toggle" id="slow"><button data-v="0">沒有</button><button data-v="1" class="on">有</button></div>
-  </label>
-  <label>慢車占內線進場小客車 <span class="val" id="shareV">20%</span>
+  <div class="f"><span>內線的規矩</span>
+   <div class="seg" id="rule"><button data-v="0" aria-pressed="false">開到速限可以待著（現在）</button><button data-v="1" aria-pressed="true">超完車一律回中線</button><button data-v="2" aria-pressed="false">後面有車就讓</button></div>
+  </div>
+  <div class="f"><span>內線有沒有龜車</span>
+   <div class="seg" id="slow"><button data-v="0" aria-pressed="true">沒有</button><button data-v="1" aria-pressed="false">有</button></div>
+  </div>
+  <div class="f"><span>龜車開多快</span>
+   <div class="seg" id="cap"><button data-v="95" aria-pressed="true">95 公里以下</button><button data-v="near" aria-pressed="false">自以為開到速限（速限減 5）</button></div>
+  </div>
+  <label class="f"><span>從內線上來的小客車，有幾成是龜車：<span class="v" id="shareV">2 成</span></span>
    <input type="range" id="share" min="5" max="30" step="5" value="20">
   </label>
-  <label>慢車留在內線 <span class="val" id="holdV">180 秒</span>
+  <label class="f"><span>龜車在內線待多久：<span class="v" id="holdV">3 分鐘</span></span>
    <input type="range" id="hold" min="30" max="300" step="30" value="180">
   </label>
+  <div class="f"><span>電腦駕駛像不像真人</span>
+   <div class="seg" id="real"><button data-v="1" aria-pressed="true">像真人：反應慢半秒、換車道要 3 秒</button><button data-v="0" aria-pressed="false">理想機器人：瞬間反應、瞬間換道</button></div>
+  </div>
  </div>
- <button id="run">跑實驗</button>
- <p class="muted" id="status">每次跑 5 批不同的車，每批都拿「現行規則、沒有慢車」當對照。大約需要 10～30 秒。</p>
-</div>
+</details>
 
-<div class="panel" id="resultPanel" hidden>
- <h2 style="margin-top:0">你的設定，比對照組多花幾秒（每 10 公里）</h2>
- <table id="result"></table>
- <p class="muted">正數＝變慢、負數＝變快。只計主線進場、沒有被指定為慢車的車；括號是 5 批中最小到最大。網站版的亂數與正式實驗不同，數字會接近但不完全一樣，正式結果在下方。</p>
+<p class="summary" id="sum"></p>
+<button id="run">開始實驗</button>
+<p class="note" id="status" aria-live="polite">電腦會換 10 批不同的車各跑一次，結果取平均。</p>
 
- <div class="roadlabel"><span>對照組：現行規則、沒有慢車</span><span id="clock">0:00</span></div>
- <canvas id="roadA" height="110"></canvas>
- <div class="roadlabel"><span>你的設定</span><span>路段 0.5～3.5 公里（慢車進場後留在內線的範圍）</span></div>
- <canvas id="roadB" height="110"></canvas>
- <p class="legend muted"><span><i class="dot" style="background:#f1ece1"></i>小客車</span><span><i class="dot" style="background:#968f80;width:20px"></i>大型車</span><span><i class="dot" style="background:#db4a3a"></i>留在內線的慢車</span>上方是內側車道，畫面 20 倍速。</p>
-</div>
+<section class="result" id="res" hidden aria-live="polite">
+ <h3 id="resTitle">跟現在的做法比，開 10 公里多花幾秒</h3>
+ <p class="note">開這 10 公里大約要 5 分半。正數是變慢、負數是變快；差不到 1 秒算「幾乎沒差」。括號是 10 批裡有幾批變慢。</p>
+ <div class="who" id="who"></div>
+ <p class="extra" id="ex1"></p>
+ <p class="extra" id="ex2"></p>
+ <div class="road">
+  <div class="lab"><span>現在的做法</span><span id="clock"></span></div>
+  <canvas id="roadA" aria-label="現在的做法的車流動畫"></canvas>
+  <div class="lab"><span>你選的情況</span><span>畫面是第 0.5～3.5 公里，快轉 20 倍</span></div>
+  <canvas id="roadB" aria-label="你選的情況的車流動畫"></canvas>
+  <div class="legend"><span><i style="background:#f1ece1"></i>小客車</span><span><i style="background:#8a8273;width:1.25rem"></i>大客車、貨車</span><span><i style="background:#db4a3a"></i>待在內線的龜車</span><span>最上面是內線，車往右開</span></div>
+ </div>
+</section>
 
-<h2>正式實驗結果（每格 20 批）</h2>
-<p class="muted">每小時 3,600 輛，每 10 公里多花的秒數。中壢／台中／岡山。</p>
-<table id="official"></table>
+<h2>我們正式跑了 20 次的結果</h2>
+<p class="note">網站上的實驗每次隨機產生的車不一樣，數字會稍微不同。下面是我們用同一套程式、每種情況跑 20 批車的正式結果（像真人的駕駛）。每格是開 10 公里多花的秒數，底下小字是 20 批裡有幾批變慢。</p>
+<div class="tabs seg" id="ftab" style="max-width:24rem"><button data-v="1800" aria-pressed="true">車少（1,800 台／時）</button><button data-v="3600" aria-pressed="false">車多（3,600 台／時）</button></div>
+<p class="note swipe">表格可以左右滑，看三個地點</p>
+<div class="tablewrap"><table id="official"></table></div>
+<p class="note" id="offNote"></p>
 
-<h2>這個實驗回答不了什麼</h2>
-<ul class="muted">
- <li>這是電腦模擬，不是道路實測，不能直接當成政策效果或事故率。</li>
- <li>換道瞬間完成，沒有反應延遲；駕駛行為沒有用台灣的逐車軌跡校準。</li>
- <li>換道規則會留足空間，「快撞上」的危險情況幾乎不會出現，因此不能拿來比較安全。急煞次數只能當相對比較。</li>
- <li>現實中內線慢車有多少、留多久，沒有實測資料，滑桿是情境設定。</li>
- <li>接近塞車（每小時 5,400 輛）時結果大幅跳動，判斷不出方向。</li>
+<h2>先講清楚：這個實驗不能回答的事</h2>
+<ul class="plain note">
+ <li>這是電腦模擬，不是真的上路量出來的，不能直接說「政策改了就會快幾秒」。</li>
+ <li>車想開多快，用的是 ETC 量到的清晨和深夜真實車速；大家多常換車道，是用偵測器量到的「各車道有幾成車」去調，並拿另一週的資料對過（內線車流比例平均差約 5 個百分點）。</li>
+ <li>大家被擋住時多常往左超車，我們沒有直接量到。這會影響「很趕的人」那一欄的結論：超車越積極，取消例外對很趕的人越有利。對「乖乖開速限的人」，不管怎麼調，取消例外都沒有讓他們變快。</li>
+ <li>現實中內線龜車有多少、待多久，沒有資料，網站上是假設的情況。</li>
+ <li>急煞次數只能比較多或少，不能換算成車禍會不會增加。</li>
+ <li>快塞車的時候（每小時 5,400 台以上）每次結果差很多，看不出方向，所以網站不提供。</li>
 </ul>
 
 <footer>
- <p>資料：<a href="https://tisvcloud.freeway.gov.tw/">交通部高速公路局交通資料庫</a> VD 歷史檔，國一北上中壢 61.580 km、台中 177.990 km、岡山 348.002 km，2026 年 3 月 2～15 日。資料不代表高公局對本實驗結論的推薦或核准。</p>
- <p>程式、資料與重跑方法：<a href="https://github.com/pirrer/freeway-lane-lab">github.com/pirrer/freeway-lane-lab</a>　下載：<a href="data/summary.csv">正式結果 CSV</a>　<a href="data/site_params.json">模擬參數</a></p>
+ <p>資料：<a href="https://tisvcloud.freeway.gov.tw/">交通部高速公路局交通資料庫</a>。偵測器（VD）：國一北上中壢 61.580 公里、台中 177.990 公里、岡山 348.002 公里，2026 年 3 月 2～15 日；ETC 旅次（M06A）：同路段 3 月 2～8 日清晨與深夜。資料不代表高公局對本實驗結論的推薦或核准。</p>
+ <p>程式、資料和自己重跑的方法：<a href="https://github.com/pirrer/freeway-lane-lab">github.com/pirrer/freeway-lane-lab</a>　下載：<a href="data/summary.csv">正式結果 CSV</a>　<a href="data/sites.json">模擬參數</a></p>
  <p>製作：fOx Hsiao</p>
 </footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let P=null,frames=null,anim=null;
-const state={exc:1,slow:1};
-for(const id of ['exc','slow'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  for(const x of $(id).children)x.classList.toggle('on',x===b);state[id]=+b.dataset.v;});
-$('share').oninput=()=>$('shareV').textContent=$('share').value+'%';
-$('hold').oninput=()=>$('holdV').textContent=$('hold').value+' 秒';
-fetch('data/site_params.json').then(r=>r.json()).then(j=>P=j);
-const GROUPS=[['atLimit','想開到速限的人'],['over10','想超速 10 公里以內'],['overMore','想超速 10 公里以上'],['slow10','比速限慢 10 公里以上']];
-const fmt=x=>(x>0?'+':'')+x.toFixed(1);
+let S=null,SUM=null,anim=null;
+const st={rule:1,slow:0,cap:'95',real:1};
+const PRESET={noexc:{rule:1,slow:0,cap:'95'},slow:{rule:0,slow:1,cap:'95'},near:{rule:0,slow:1,cap:'near'},yield:{rule:2,slow:0,cap:'95'}};
+const press=(box,v)=>{for(const b of $(box).children)b.setAttribute('aria-pressed',String(b.dataset.v===String(v)));};
+function sync(){press('rule',st.rule);press('slow',st.slow);press('cap',st.cap);press('real',st.real);
+  for(const b of $('cap').children)b.disabled=!st.slow;$('share').disabled=$('hold').disabled=!st.slow;
+  for(const b of $('q').children){const p=PRESET[b.dataset.p];b.setAttribute('aria-pressed',String(p.rule===st.rule&&p.slow===st.slow&&(!p.slow||p.cap===st.cap)));}
+  const site=$('site').value,lim=S?S[site].limit:110;
+  const rule=['開到速限可以待內線（現在的做法）','超完車一律回中線','後面有車就讓'][st.rule];
+  const slow=st.slow?`，內線有 ${$('share').value/10} 成龜車待 ${holdTxt()}（${st.cap==='near'?`開 ${lim-5} 公里`:'95 公里以下'}）`:'，內線沒有龜車';
+  $('sum').innerHTML=`你選的情況：<b>${site}</b>、${$('flow').value==='1800'?'車少':'車多'}、<b>${rule}</b>${slow}。`;}
+const holdTxt=()=>{const s=+$('hold').value;return s%60?`${s} 秒`:`${s/60} 分鐘`;};
+$('q').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(st,PRESET[b.dataset.p]);sync();});
+for(const k of ['rule','slow','cap','real'])$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st[k]=k==='cap'?b.dataset.v:+b.dataset.v;sync();});
+$('share').oninput=()=>{$('shareV').textContent=$('share').value/10+' 成';sync();};
+$('hold').oninput=()=>{$('holdV').textContent=holdTxt();sync();};
+$('site').onchange=$('flow').onchange=sync;
+fetch('data/sites.json').then(r=>r.json()).then(j=>{S=j;sync();});
+const WHO=[['atLimit','乖乖開速限的人','想開的速度在速限以內、差不到 10 公里'],['over10','想開快一點的人','想超速 10 公里以內'],['overMore','很趕的人','想超速 10 公里以上'],['slow10','開得比較慢的人','比速限慢 10 公里以上']];
+const sec=x=>Math.abs(x)<1?'幾乎沒差':(x>0?'+':'−')+Math.abs(x).toFixed(1)+' 秒';
+const cls=x=>Math.abs(x)<1?'same':(x>0?'slower':'');
 $('run').onclick=()=>{
-  if(!P)return;$('run').disabled=true;$('status').textContent='跑第 1 批…';
+  if(!S)return;$('run').disabled=true;$('status').textContent='跑第 1 批…';
   const w=new Worker('worker.js');
+  w.onerror=()=>{w.terminate();$('run').disabled=false;$('status').textContent='跑到一半出錯了，請重新整理頁面再試一次。';};
   w.onmessage=e=>{const d=e.data;
     if(d.type==='progress'){$('status').textContent=`已跑完 ${d.done}／${d.seeds} 批`;return;}
-    w.terminate();$('run').disabled=false;$('status').textContent='完成。可以改設定再跑一次。';show(d.rows);frames=d.frames;play();};
-  w.postMessage({P,site:$('site').value,flow:+$('flow').value,keepException:!!state.exc,slowOn:!!state.slow,slowShare:$('share').value/100,hold:+$('hold').value,seeds:5});
+    w.terminate();$('run').disabled=false;$('status').textContent='跑完了。可以換一個問題再跑。';show(d.rows);play(d.frames);};
+  w.postMessage({S,site:$('site').value,flow:+$('flow').value,rule:st.rule,slowOn:!!st.slow,slowShare:$('share').value/100,hold:+$('hold').value,capMode:st.cap,realistic:!!st.real,seeds:10});
 };
 function show(rows){
-  const stat=k=>{const v=rows.map(r=>r[k]).filter(Number.isFinite);const m=v.reduce((a,b)=>a+b,0)/v.length;return [m,Math.min(...v),Math.max(...v)]};
-  let h='<tr><th>後車</th><th>多花的秒數</th></tr>';
-  for(const [k,lab] of GROUPS){const [m,a,b]=stat(k);h+=`<tr><td>${lab}</td><td><span class="big ${m>0.05?'pos':''}">${fmt(m)}</span> <span class="muted">(${fmt(a)}～${fmt(b)})</span></td></tr>`;}
-  const [c]=stat('changes'),[hb]=stat('hard');
-  h+=`<tr><td>換道次數（每千車公里）</td><td>${fmt(c)}</td></tr><tr><td>急煞次數（每千車公里）</td><td>${fmt(hb)}</td></tr>`;
-  $('result').innerHTML=h;$('resultPanel').hidden=false;
+  const avg=k=>{const v=rows.map(r=>r[k]).filter(Number.isFinite);return [v.reduce((a,b)=>a+b,0)/v.length,v.filter(x=>x>0).length,v.length];};
+  let h='';
+  for(const [k,lab,desc] of WHO){const [m,up,n]=avg(k);
+    h+=`<div><span class="l">${lab}</span><span class="n ${cls(m)}">${sec(m)} <small>（${n} 批有 ${up} 批變慢）</small></span><span class="l">${desc}</span></div>`;}
+  $('who').innerHTML=h;
+  const [c]=avg('changes'),[hb]=avg('hard');
+  const more=(x,u)=>Math.abs(x)<0.5?`幾乎一樣`:(x>0?`多 ${x.toFixed(1)} ${u}`:`少 ${(-x).toFixed(1)} ${u}`);
+  $('ex1').textContent=`換車道：每 100 台車開 10 公里，${more(c,'次')}。`;
+  $('ex2').textContent=`急煞：每 100 台車開 10 公里，${more(hb,'次')}。`;
+  $('res').hidden=false;$('res').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function play(){
-  cancelAnimationFrame(anim);const A=$('roadA'),B=$('roadB');let f=0,last=0;
-  const X0=500,X1=3500;f=240;
-  function draw(cv,snap,lanes){
-    const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.height/ (cv._d||1);
-    if(!cv._d){cv._d=dpr;cv.width=W*dpr;cv.height=H*dpr;}
-    const ctx=cv.getContext('2d');ctx.setTransform(cv._d,0,0,cv._d,0,0);const w=W,h=cv.height/cv._d;
-    ctx.fillStyle='#15130f';ctx.fillRect(0,0,w,h);
-    const lh=h/lanes;ctx.strokeStyle='#3a362f';ctx.setLineDash([8,10]);
-    for(let i=1;i<lanes;i++){ctx.beginPath();ctx.moveTo(0,i*lh);ctx.lineTo(w,i*lh);ctx.stroke();}
-    ctx.setLineDash([]);const sx=w/(X1-X0);
-        if(!snap)return;
-    for(let k=0;k<snap.length;k+=4){const x=snap[k];if(x<X0||x>X1)continue;const ln=snap[k+1];if(ln>=lanes)continue;
-      const big=snap[k+2],slow=snap[k+3];ctx.fillStyle=slow?'#db4a3a':big?'#968f80':'#f1ece1';
-      const len=(big?14:4.6)*sx;const L=Math.max(big?14:7,len);ctx.fillRect((x-X0)*sx-L,ln*lh+lh*.25,L,lh*.5);}
+function play(frames){
+  cancelAnimationFrame(anim);if(!frames)return;
+  const A=$('roadA'),B=$('roadB'),X0=500,X1=3500,start=300;let f=start,last=0;
+  function draw(cv,snap){
+    const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+    if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+    const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle='#12100c';ctx.fillRect(0,0,W,H);
+    const lh=H/3;ctx.strokeStyle='#3a352d';ctx.setLineDash([10,12]);
+    for(let i=1;i<3;i++){ctx.beginPath();ctx.moveTo(0,i*lh);ctx.lineTo(W,i*lh);ctx.stroke();}
+    ctx.setLineDash([]);if(!snap)return;const sx=W/(X1-X0);
+    for(let k=0;k<snap.length;k+=4){const x=snap[k],ln=snap[k+1];if(x<X0||x>X1||ln>2.01)continue;
+      const big=snap[k+2],slow=snap[k+3];ctx.fillStyle=slow?'#db4a3a':big?'#8a8273':'#f1ece1';
+      const L=Math.max(big?22:12,(big?14:4.6)*sx);ctx.fillRect((x-X0)*sx-L,ln*lh+lh*.34,L,lh*.32);}
   }
-  function tick(ts){if(ts-last>50){last=ts;f=f+1>=Math.min(frames.base.length,frames.alt.length)?240:f+1;
-      draw(A,frames.base[f],3);draw(B,frames.alt[f],3);const s=f;$('clock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}
+  const n=Math.min(frames.base.length,frames.alt.length);
+  function tick(ts){if(ts-last>50){last=ts;f=f+1>=n?start:f+1;draw(A,frames.base[f]);draw(B,frames.alt[f]);
+      $('clock').textContent=`第 ${Math.floor(f/60)} 分 ${String(f%60).padStart(2,'0')} 秒`;}
     anim=requestAnimationFrame(tick);}
   anim=requestAnimationFrame(tick);
 }
-fetch('data/summary.json').then(r=>r.json()).then(S=>{
-  const pick=(exp,m)=>['中壢','台中','岡山'].map(s=>S.find(r=>r.exp===exp&&r.metric===m&&r.site===s&&r.flow===3600&&r.share===0.2&&r.hold===180)).map(r=>fmt(r.mean)).join('／');
-  let h='<tr><th>後車</th><th>拿掉 110 例外</th><th>20% 內線慢車留 3 分鐘</th></tr>';
-  for(const [m,lab] of [['開到速限','想開到速限的人'],['超速10以內','想超速 10 公里以內'],['超速10以上','想超速 10 公里以上'],['換道每千車公里','換道次數（每千車公里）'],['急煞每千車公里','急煞次數（每千車公里）']])
-    h+=`<tr><td>${lab}</td><td>${pick('拿掉110例外',m)}</td><td>${pick('內線慢車',m)}</td></tr>`;
-  $('official').innerHTML=h;});
+// 正式結果
+const OFF=[['規則 B−A','95.0','超完車一律回中線'],['內線慢車｜規則A','95.0','內線有 2 成龜車待 3 分鐘'],['內線慢車｜規則A','速限-5','龜車自以為開到速限（差 5 公里）'],['規則 C−A','95.0','後面有車就讓']];
+let ftab=1800;
+$('ftab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ftab=+b.dataset.v;press('ftab',ftab);official();});
+function official(){if(!SUM)return;
+  const sites=['中壢','台中','岡山'];
+  let h='<thead><tr><th>情況（跟現在的做法比）</th><th>誰</th>'+sites.map(s=>`<th>${s}</th>`).join('')+'</tr></thead><tbody>';
+  for(const [exp,cap,lab] of OFF){
+    for(const [m,who] of [['開到速限','乖乖開速限的人'],['超速10以上','很趕的人']]){
+      h+=`<tr><td>${who==='乖乖開速限的人'?lab:''}</td><td>${who}</td>`+sites.map(s=>{const r=SUM.find(r=>r.mode==='擬真'&&r.exp===exp&&String(r.cap)===cap&&r.metric===m&&r.site===s&&r.flow===ftab&&Math.abs(r.share-.2)<1e-9&&r.hold===180);
+        return r?`<td><span class="${cls(r.mean)}">${sec(r.mean)}</span><span class="c">20 批有 ${Math.round(r.share_slower*20)} 批變慢</span></td>`:'<td>—</td>';}).join('')+'</tr>';}
+  }
+  $('official').innerHTML=h+'</tbody>';
+  $('offNote').textContent=ftab===3600?'車多的時候，路上開始出現走走停停，每批結果差很多，看「幾批變慢」比看平均可靠。':'中壢這段速限是 100，所以那裡的「開到速限」指 100 公里。';
+}
+fetch('data/summary.json').then(r=>r.json()).then(j=>{SUM=j;official();});
 </script>
 </body>
 </html>

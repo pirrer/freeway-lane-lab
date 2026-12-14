@@ -31,3 +31,10 @@ for site in ['中壢','台中','岡山']:
                    peak_hourly=float(allfit.main_q.quantile(.95)*6),n_windows_fit=int(len(fit)),n_windows_ok=int(w.main_ok.sum()))
 json.dump(out,open(R/'data'/'site_params.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
 print(json.dumps(out,ensure_ascii=False,indent=1))
+
+# ── ETC 逐車速度分位數（期望速度用）──────────────────────────────
+# 清晨深夜車少，門架區間的逐車速度視為該駕駛「想開的速度」。每站每車種存 0～100 百分位。
+e=pd.read_csv(R/'data'/'etc_speeds.csv');e['typ']=e.vtype.map({31:0,32:0,41:1,42:1,5:2})
+qt={s:{str(t):[float(x) for x in np.percentile(g.kmh,np.arange(101))] for t,g in e[e.site==s].groupby('typ')} for s in ['中壢','台中','岡山']}
+json.dump(qt,open(R/'data'/'etc_quantiles.json','w',encoding='utf-8'),ensure_ascii=False)
+print('etc quantiles',{s:{t:len(v) for t,v in d.items()} for s,d in qt.items()})
