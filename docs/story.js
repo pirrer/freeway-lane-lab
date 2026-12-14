@@ -1,4 +1,4 @@
-// 捲動敘事頁：在瀏覽器裡用 sim.js 跑同一批車好幾次，把每台車每 0.5 秒的位置記下來播放。
+// 報導頁的模擬圖：在瀏覽器裡用 sim.js 跑同一批車好幾次，把每台車每 0.5 秒的位置記下來播放。
 // 畫面上的每一台車都是模擬結果，不是手擺的。
 //   問題一：同一批車（含龜車），規則都是「後面有車就讓」，只改龜車讓不讓。
 //   問題二到四：另一批車（沒有龜車），只改規則：現在的做法（A）／超完車一律回中線（B）／後面有車就讓（C）。
@@ -7,7 +7,6 @@
   const S = await fetch('data/sites.json').then(r => r.json());
   const P = S[SITE], LIM = P.limit;
   const opt = { tau: 0.5, lcdur: 3, pleft: P.lane.pleft, pright: P.lane.pright, v3: 1 };
-  const hud = document.getElementById('hudT');
   const tick = () => new Promise(r => setTimeout(r, 0));
 
   // 把一次模擬錄下來：X 位置、L 車道（×80，換道途中是小數）
@@ -56,7 +55,7 @@
     return { act, ghost, tgt, t0, t1, peak, ghostTimeAt };
   }
 
-  // ── 問題一：龜車那批（第 1 批）。挑「想超速 12～22 公里、被拖最久」的一台；先驗算好的第 250 台，不符才重找 ──
+  // ── 問題一：龜車那批。挑「想超速 12～22 公里、被拖最久」的一台；第一批先用驗算好的第 250 台 ──
   const pickTurtle = (made, stick, A, B, i) => {
     const w = made.cars.wish[i] * 3.6;
     if (!made.measured[i] || stick[i] || made.cars.typ[i] || w < LIM + 12 || w > LIM + 22) return null;
@@ -65,25 +64,73 @@
   };
   const prepT = seed => { const made = makeCars(S, SITE, FLOW, seed, 0.09, -20), N = made.cars.arr.length;
     const stick = new Uint8Array(N); for (const i of made.locked) stick[i] = 1; return { made, stick, N }; };
-  let best = null;
-  { const { made, stick, N } = prepT(1);
-    if (N > 250) { const A = sim(made.cars, 2, P.lane.rate, new Uint8Array(N), 180, null, opt), B = sim(made.cars, 2, P.lane.rate, stick, 180, null, opt);
-      const d = pickTurtle(made, stick, A, B, 250); if (d) best = { i: 250, made, stick }; } }
-  if (!best) for (let seed = 0; seed < 3; seed++) {
-    const { made, stick, N } = prepT(seed), A = sim(made.cars, 2, P.lane.rate, new Uint8Array(N), 180, null, opt), B = sim(made.cars, 2, P.lane.rate, stick, 180, null, opt);
-    let bd = 0; for (let i = 0; i < N; i++) { const d = pickTurtle(made, stick, A, B, i); if (d && d > bd) { bd = d; best = { i, made, stick }; } }
-    if (best) break;
+  // 一批車：跑兩次（龜車會讓／不讓），挑跟拍的車，並算這一批「很趕的人」平均多花幾秒
+  function buildTurtle(seed, hint) {
+    const { made, stick, N } = prepT(seed);
+    const A = sim(made.cars, 2, P.lane.rate, new Uint8Array(N), 180, null, opt), B = sim(made.cars, 2, P.lane.rate, stick, 180, null, opt);
+    let pick = hint != null && N > hint && pickTurtle(made, stick, A, B, hint) ? hint : null;
+    if (pick == null) { let bd = 0; for (let i = 0; i < N; i++) { const d = pickTurtle(made, stick, A, B, i); if (d && d > bd) { bd = d; pick = i; } } }
+    if (pick == null) return null;
+    let sum = 0, n = 0;
+    for (let i = 0; i < N; i++) if (made.measured[i] && !made.cars.typ[i] && !stick[i] && made.cars.wish[i] * 3.6 >= LIM + 10) { sum += B.end[i] - A.end[i]; n++; }
+    const T = { cars: made.cars, stick, seed, avgFast: n ? sum / n : 0 };
+    T.base = record(T.cars, 2, new Uint8Array(N), 180, 300, 1500);
+    T.slow = record(T.cars, 2, stick, 180, 300, 1500);
+    T.F1 = follow(T.slow, T.base, pick);
+    return T;
   }
-  const T = { cars: best.made.cars, stick: best.stick };
-  T.base = record(T.cars, 2, new Uint8Array(T.cars.arr.length), 180, 300, 1500);
-  T.slow = record(T.cars, 2, T.stick, 180, 300, 1500);
-  const F1 = follow(T.slow, T.base, best.i);
-  document.getElementById('tWish').textContent = Math.round(T.cars.wish[best.i] * 3.6);
+  let T = buildTurtle(1, 250);
+  for (let sd = 0; !T && sd < 3; sd++) T = buildTurtle(sd);
 
-  // ── 問題二到四：沒有龜車的另一批（第 2 批），第一章準備好之後在背景算 ──
+  // 圖由 story-ui.js 插進答案下面，等它們出現
+  while (!document.querySelector('.sim[data-scene="q4"]')) await new Promise(r => setTimeout(r, 50));
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, FONT = '"Story Sans","Noto Sans TC",system-ui';
+  const PAN0 = 700, PAN1 = 980;  // 鏡頭從 1.2 公里移到約 9.7 公里，不開出路段
   const R = { ready: false };
+  const SCENES = {
+    road: () => ({ pan: T.base, cars: T.cars, labels: true }),
+    q1: () => ({ f: T.F1, cars: T.cars, holding: true, ghost: '龜車會讓那次' }),
+    q2: () => R.ready && { f: R.F2, cars: R.cars, ghost: '現在做法' },
+    q3: () => R.ready && { pan: R.B, cars: R.cars, count: true },
+    q4: () => R.ready && { f: R.F4, cars: R.cars, ghost: '現在做法' },
+  };
+  const figs = [...document.querySelectorAll('.sim[data-scene]')].map(el => {
+    const g = { el, key: el.dataset.scene, cv: el.querySelector('canvas'), hud: el.querySelector('.shud span'),
+      lostN: el.querySelector('.slost b'), lostT: el.querySelector('.slost span'), t: PAN0, fade: 0, paused: RM, labels: [], vis: false, sc: null };
+    g.ctx = g.cv.getContext('2d'); g.hudText = g.hud.textContent;
+    const bP = el.querySelector('.pause'), bR = el.querySelector('.replay');
+    const sync = () => { bP.textContent = g.paused ? '播放' : '暫停'; };
+    bP.onclick = () => { g.paused = !g.paused; sync(); }; sync();
+    if (bR) bR.onclick = () => { if (!g.sc) return; g.t = g.sc.f ? g.sc.f.t0 : PAN0; g.fade = 0; g.paused = false; sync(); };
+    g.reset = () => { g.sc = SCENES[g.key](); g.labels = []; g.fade = 0;
+      g.hud.textContent = g.sc ? g.hudText : '準備這一段的模擬…';
+      if (g.sc) g.t = g.sc.f ? (RM ? g.sc.f.peak : g.sc.f.t0) : (RM && !g.sc.count ? PAN1 - 1 : PAN0); };
+    g.reset();
+    return g;
+  });
+  const fig = k => figs.find(g => g.key === k);
+  const setWish = (k, i, cars) => { const e = fig(k).el.querySelector('.tw'); if (e) e.textContent = Math.round(cars.wish[i] * 3.6); };
+  setWish('q1', T.F1.tgt, T.cars);
+
+  // 問題一：換一批車再跑
+  { const g = fig('q1'), bA = g.el.querySelector('.again'), runsEl = g.el.querySelector('.runs');
+    const batches = [T.avgFast], seeds = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    const show = () => { runsEl.innerHTML = '你看過的每一批，很趕的人平均每 10 公里多花：' + batches.map((v, j) => `<b>第 ${j + 1} 批 +${v.toFixed(1)} 秒</b>`).join('、') + '。20 批的中位數是 +14.5 秒。'; };
+    show();
+    bA.onclick = () => {
+      bA.disabled = true; bA.textContent = '換車中…'; g.hud.textContent = '正在跑新的一批車…';
+      setTimeout(() => {
+        let nt = null; while (!nt && seeds.length) nt = buildTurtle(seeds.shift());
+        if (nt) { T = nt; batches.push(T.avgFast); show(); setWish('q1', T.F1.tgt, T.cars); fig('road').reset(); }
+        g.reset(); g.paused = false; g.el.querySelector('.pause').textContent = '暫停';
+        bA.textContent = seeds.length ? '換一批車再跑' : '十批都跑過了'; bA.disabled = !seeds.length;
+      }, 30);
+    };
+  }
+
+  // ── 問題二到四：沒有龜車的另一批（第 2 批），在背景算 ──
   async function buildRules() {
-    await new Promise(r => setTimeout(r, 1200));
+    await new Promise(r => setTimeout(r, 800));
     const made = makeCars(S, SITE, FLOW, 2, 0, 0), cars = made.cars, N = cars.arr.length, none = new Uint8Array(N);
     R.cars = cars;
     R.A = record(cars, 0, none, 0, 400, 1300); await tick();
@@ -106,87 +153,51 @@
     const q2 = typical(R.B, LIM - 10, LIM + 0.5), q4 = typical(R.C, LIM + 10, 999);
     R.q2 = q2; R.q4 = q4;
     R.F2 = follow(R.B, R.A, q2.i); R.F4 = follow(R.C, R.A, q4.i);
-    document.getElementById('t2Wish').textContent = Math.round(cars.wish[q2.i] * 3.6);
-    document.getElementById('t4Wish').textContent = Math.round(cars.wish[q4.i] * 3.6);
+    setWish('q2', q2.i, cars); setWish('q4', q4.i, cars);
     // 問題三：整條路上每 0.5 秒累計「開始換車道」的次數
     const cum = run => { const c = new Int32Array(run.NS); for (let s = 1; s < run.NS; s++) { let k = 0; const o = s * N, p = o - N;
       for (let i = 0; i < N; i++) if (run.L[o + i] % 80 && !(run.L[p + i] % 80) && isFinite(run.X[o + i]) && isFinite(run.X[p + i])) k++; c[s] = c[s - 1] + k; } return c; };
     R.cumA = cum(R.A); R.cumB = cum(R.B);
-    R.ready = true; window.__storyRules = R;
-    if (step >= 3) { const k = step; step = -1; setStep(k); }
+    R.ready = true; window.__storyRules = R; window.__storyT = () => T;
+    for (const k of ['q2', 'q3', 'q4']) fig(k).reset();
   }
 
-  // ── 場景 ── 0 留言、1 真實的路：鏡頭沿路平移。2、3、5 跟拍一台車。4 數換車道。
-  const PAN0 = 700, PAN1 = 980;  // 鏡頭從 1.2 公里移到約 9.7 公里，不開出路段
-  const scene = k => ({
-    0: { pan: T.base, hud: '國道一號台中段・每小時 1,800 台' },
-    1: { pan: T.base, hud: '國道一號台中段・每小時 1,800 台', labels: true },
-    2: { f: F1, holding: true, hud: '有內線龜車的那一次・畫面快轉 3 倍', ghost: '龜車會讓那次' },
-    3: R.ready && { f: R.F2, hud: '超完車一律回中線的那一次・畫面快轉 3 倍', ghost: '現在做法' },
-    4: R.ready && { pan: R.B, count: true, hud: '超完車一律回中線・正在換車道的車是紅色' },
-    5: R.ready && { f: R.F4, hud: '後面有車就讓的那一次・畫面快轉 3 倍', ghost: '現在做法' },
-  })[k] || { pan: T.base, hud: '準備這一段的模擬…' };
-
-  // ── 畫面 ──
-  const cv = document.getElementById('road'), ctx = cv.getContext('2d');
-  const lostBox = document.getElementById('lost'), lostN = document.getElementById('lostN'), lostT = document.getElementById('lostT');
-  let step = 0, sc = null, t = PAN0, camX = 0, last = performance.now(), labels = [], fade = 1, paused = false;
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, MOB = innerWidth < 768, FONT = '"Story Sans","Noto Sans TC",system-ui';
-  const bPause = document.getElementById('bPause'), ctl = document.getElementById('ctl');
-  const start = () => sc.f ? (RM ? sc.f.peak : sc.f.t0) : (RM ? PAN1 - 1 : PAN0);
-  bPause.onclick = () => { paused = !paused; bPause.textContent = paused ? '播放' : '暫停'; };
-  document.getElementById('bReplay').onclick = () => { t = sc.f ? sc.f.t0 : PAN0; fade = 0; paused = false; bPause.textContent = '暫停'; };
-  if (RM) { paused = true; bPause.textContent = '播放'; }
-  let wallTimer = 0;
-  function setStep(k) {
-    if (k === step) return;
-    step = k; sc = scene(k); fade = 0; labels = [];
-    t = (sc.f || sc.count) ? start() : (t > PAN1 || t < PAN0 ? PAN0 : t);
-    document.querySelectorAll('#prog li').forEach((li, j) => li.classList.toggle('on', j <= k));
-    ctl.style.display = (sc.f || sc.count) ? 'flex' : 'none';
-    const cms = [...document.querySelectorAll('#wall .cm')];
-    clearInterval(wallTimer); cms.forEach(q => { clearTimeout(q._t); q.classList.remove('on'); });
-    if (k === 0) {
-      if (MOB) { let j = 0; const show = () => { cms.forEach((q, n) => q.classList.toggle('on', n === j)); j = (j + 1) % cms.length; }; show(); if (!RM) wallTimer = setInterval(show, 2600); }
-      else cms.forEach((q, j) => { q._t = setTimeout(() => q.classList.add('on'), RM ? 0 : 250 + j * 350); });
-    }
-    lostBox.style.opacity = (sc.f || sc.count) ? 1 : 0;
-    hud.textContent = sc.hud;
-  }
-  function pickLabels(Rn, W, sxm) {
-    const vis = [];
+  // ── 畫面：每張圖各畫各的，只畫看得到的 ──
+  function pickLabels(g, Rn, W, sxm, camX) {
+    const vis = [], cars = g.sc.cars;
     for (let i = 0; i < Rn.N; i++) {
-      if (T.cars.typ[i]) continue; const p = pos(Rn, i, t); if (!p) continue;
+      if (cars.typ[i]) continue; const p = pos(Rn, i, g.t); if (!p) continue;
       const px = (p[0] - camX) * sxm + W / 2; if (px < W * 0.15 || px > W * 0.9) continue;
-      vis.push([i, T.cars.wish[i] * 3.6]);
+      vis.push([i, cars.wish[i] * 3.6]);
     }
     vis.sort((a, b) => a[1] - b[1]);
     return vis.length < 3 ? [] : [vis[0], vis[Math.floor(vis.length / 2)], vis[vis.length - 1]].map(v => v[0]);
   }
-  function frame(now) {
-    const dtw = Math.min(0.1, (now - last) / 1000); last = now;
+  function draw(g, dtw) {
+    const { cv, ctx } = g, sc = g.sc;
     const W = cv.clientWidth, H = cv.clientHeight, dpr = window.devicePixelRatio || 1;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const mobile = W < 640, meters = mobile ? 150 : 300, sxm = W / meters;
-    const LH = Math.min(84, Math.max(48, H * 0.1)), top = (mobile ? H * 0.34 : H * 0.7) - 1.5 * LH;
-    // 時間與鏡頭
-    const f = sc.f, Rn = f ? f.act : sc.pan, cars = (Rn === T.base || Rn === T.slow) ? T.cars : R.cars;
-    if (f) {
-      if (!paused) { t += dtw * 3; if (t > f.t1) { t = f.t0; fade = 0; } }
-      const p = pos(Rn, f.tgt, t); if (p) camX = p[0] + meters * (mobile ? 0.05 : 0.12);
-    } else {
-      if (!(sc.count ? paused : RM)) { t += dtw * (sc.count ? 3 : 1.5); if (t > PAN1) { t = PAN0; if (sc.count) fade = 0; } }
-      camX = 1200 + (t - PAN0) * 30.5;
-    }
-    fade = Math.min(1, fade + dtw * 4);
-    // 路面
     ctx.fillStyle = '#0c0b09'; ctx.fillRect(0, 0, W, H);
+    if (!sc) return;
+    const mobile = W < 640, meters = mobile ? 150 : 300, sxm = W / meters;
+    const LH = Math.min(70, Math.max(38, H * 0.17)), top = H * (mobile ? 0.5 : 0.55) - 1.5 * LH;
+    const f = sc.f, Rn = f ? f.act : sc.pan, cars = sc.cars;
+    let camX;
+    if (f) {
+      if (!g.paused) { g.t += dtw * 3; if (g.t > f.t1) { g.t = f.t0; g.fade = 0; } }
+      const p = pos(Rn, f.tgt, g.t); camX = p ? p[0] + meters * (mobile ? 0.05 : 0.12) : (g.camX || 0);
+    } else {
+      if (!g.paused) { g.t += dtw * (sc.count ? 3 : 1.5); if (g.t > PAN1) { g.t = PAN0; g.fade = 0; } }
+      camX = 1200 + (g.t - PAN0) * 30.5;
+    }
+    g.camX = camX; const t = g.t;
+    g.fade = Math.min(1, g.fade + dtw * 4); const fade = g.fade;
+    // 路面
     ctx.globalAlpha = fade;
     const rg = ctx.createLinearGradient(0, top - LH * 0.45, 0, top + 3.45 * LH);
     rg.addColorStop(0, '#191714'); rg.addColorStop(0.5, '#23211d'); rg.addColorStop(1, '#191714');
     ctx.fillStyle = rg; ctx.fillRect(0, top - LH * 0.45, W, 3 * LH + LH * 0.9);
-    ctx.fillStyle = '#12110e'; ctx.fillRect(0, top - LH * 0.45, W, 2); ctx.fillRect(0, top + 3.45 * LH - 2, W, 2);
     ctx.fillStyle = '#d9a93a'; ctx.fillRect(0, top - 2, W, 3);
     ctx.fillStyle = '#cfc8ba'; ctx.fillRect(0, top + 3 * LH - 1, W, 3);
     ctx.fillStyle = 'rgba(241,236,225,.55)';
@@ -196,11 +207,11 @@
     ['內線', '中線', '外線'].forEach((nm, k) => { ctx.fillStyle = 'rgba(12,11,9,.75)'; ctx.fillRect(10, top + k * LH + LH / 2 - 10, 38, 20); ctx.fillStyle = '#a39b8b'; ctx.fillText(nm, 17, top + k * LH + LH / 2 + 4); });
     ctx.globalAlpha = fade;
     ctx.fillStyle = 'rgba(163,155,139,.8)'; ctx.font = '12px ' + FONT;
-    ctx.fillText('車往右開 →', W - 84, top - LH * 0.45 - 8);
-    for (let k = Math.ceil((camX - meters / 2) / 100) * 100; k < camX + meters / 2; k += 100) {
+    ctx.fillText('車往右開 →', 10, top + 3.45 * LH + 18);
+    if (!f) for (let k = Math.ceil((camX - meters / 2) / 100) * 100; k < camX + meters / 2; k += 100) {
       if (k < 0 || k > ROAD) continue;
       const px = (k - camX) * sxm + W / 2; ctx.fillRect(px, top + 3 * LH + LH * 0.45, 1, 6);
-      if (k % 500 === 0) ctx.fillText((k / 1000).toFixed(1) + ' 公里', px + 4, top + 3 * LH + LH * 0.45 + 14);
+      if (k % 500 === 0 && px > 90) ctx.fillText((k / 1000).toFixed(1) + ' 公里', px + 4, top + 3 * LH + LH * 0.45 + 18);
     }
     const drawCar = (px, lane, len, col, alpha, outline) => {
       const h = LH * (len > LH * 1.2 ? 0.46 : 0.38), y = top + lane * LH + (LH - h) / 2;
@@ -215,7 +226,7 @@
       }
     };
     const showLab = sc.labels && fade > 0.9;
-    if (showLab && (labels.length === 0 || labels.some(i => { const p = pos(Rn, i, t); if (!p) return true; const px = (p[0] - camX) * sxm + W / 2; return px < 30 || px > W - 10; }))) labels = pickLabels(Rn, W, sxm);
+    if (showLab && (g.labels.length === 0 || g.labels.some(i => { const p = pos(Rn, i, t); if (!p) return true; const px = (p[0] - camX) * sxm + W / 2; return px < 30 || px > W - 10; }))) g.labels = pickLabels(g, Rn, W, sxm, camX);
     const tags = [];
     for (let i = 0; i < Rn.N; i++) {
       const p = pos(Rn, i, t); if (!p) continue;
@@ -226,39 +237,39 @@
       let col = big ? '#8a8273' : '#f1ece1', a = 1;
       if (holding || changing) col = '#db4a3a';
       if (f && i !== f.tgt && !holding) a = 0.4;
-      if (sc.labels && labels.length && !labels.includes(i)) a = 0.55;
+      if (sc.labels && g.labels.length && !g.labels.includes(i)) a = 0.55;
       drawCar(px, p[1], len, col, a, false);
-      if (showLab && labels.includes(i)) tags.push([px - len / 2, top + p[1] * LH, '想開 ' + Math.round(cars.wish[i] * 3.6)]);
+      if (showLab && g.labels.includes(i)) tags.push([px - len / 2, top + p[1] * LH, '想開 ' + Math.round(cars.wish[i] * 3.6)]);
       if (f && i === f.tgt) tags.push([px - len / 2, top + p[1] * LH, '這台', true]);
     }
     if (f) { // 虛線框：同一台車在對照那次的位置
-      const g = pos(f.ghost, f.tgt, t), p = pos(Rn, f.tgt, t);
-      if (g && p) {
-        const gx = (g[0] - camX) * sxm + W / 2, px = (p[0] - camX) * sxm + W / 2, gap = g[0] - p[0];
+      const gp = pos(f.ghost, f.tgt, t), p = pos(Rn, f.tgt, t);
+      if (gp && p) {
+        const gx = (gp[0] - camX) * sxm + W / 2, px = (p[0] - camX) * sxm + W / 2, gap = gp[0] - p[0];
         const gxc = Math.max(60, Math.min(gx, W - 4));
-        if (gx > -40 && gx < W + 40) drawCar(gxc, g[1], Math.max(LH * 0.85, 4.6 * sxm), '#f1ece1', 0.9, true);
+        if (gx > -40 && gx < W + 40) drawCar(gxc, gp[1], Math.max(LH * 0.85, 4.6 * sxm), '#f1ece1', 0.9, true);
         ctx.globalAlpha = fade; ctx.fillStyle = '#f1ece1'; ctx.font = '13px ' + FONT;
-        if (gx > W - 4) { ctx.textAlign = 'right'; ctx.fillText(`${sc.ghost}的這台車在更前面 →`, W - 8, top + g[1] * LH - 8); }
-        if (gx < 60) { ctx.textAlign = 'left'; ctx.fillText(`← ${sc.ghost}的這台車在後面`, 56, top + g[1] * LH - 8); }
+        if (gx > W - 4) { ctx.textAlign = 'right'; ctx.fillText(`${sc.ghost}的這台車在更前面 →`, W - 8, top + gp[1] * LH - 8); }
+        if (gx < 60) { ctx.textAlign = 'left'; ctx.fillText(`← ${sc.ghost}的這台車在後面`, 56, top + gp[1] * LH - 8); }
         ctx.textAlign = 'left';
-        if (Math.abs(gap) > 3) { // 兩台之間畫一條虛線，標出差幾公尺
-          const yy = top + 3 * LH + LH * 0.2;
+        if (Math.abs(gap) > 3) {
+          const yy = top + 3.45 * LH + 8;
           ctx.strokeStyle = gap > 0 ? '#db4a3a' : '#f1ece1'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
           ctx.beginPath(); ctx.moveTo(px, yy); ctx.lineTo(gxc, yy); ctx.stroke(); ctx.setLineDash([]);
           ctx.fillStyle = gap > 0 ? '#f0a79c' : '#f1ece1'; ctx.font = '600 12px ' + FONT; ctx.textAlign = 'center';
-          ctx.fillText((gap > 0 ? '落後 ' : '領先 ') + Math.round(Math.abs(gap)) + ' 公尺', (px + gxc) / 2, yy - 6); ctx.textAlign = 'left';
+          ctx.fillText((gap > 0 ? '落後 ' : '領先 ') + Math.round(Math.abs(gap)) + ' 公尺', Math.max(130, (px + gxc) / 2), yy + 16); ctx.textAlign = 'left';
         }
         const lost = t - f.ghostTimeAt(p[0]);
-        lostN.textContent = (lost >= 0.05 ? '+' : lost <= -0.05 ? '−' : '') + Math.abs(lost).toFixed(1) + ' 秒';
-        lostN.style.color = lost >= 0.05 ? 'var(--red)' : 'var(--paper)';
-        lostT.textContent = lost <= -0.05 ? '這台車已經省下的時間' : '這台車已經多花的時間';
+        g.lostN.textContent = (lost >= 0.05 ? '+' : lost <= -0.05 ? '−' : '') + Math.abs(lost).toFixed(1) + ' 秒';
+        g.lostN.style.color = lost >= 0.05 ? 'var(--red)' : 'var(--paper)';
+        g.lostT.textContent = lost <= -0.05 ? '這台車已經省下的時間' : '這台車已經多花的時間';
       }
     }
-    if (sc.count) { // 從這一段開始播到現在，整條路多換了幾次車道
+    if (sc.count) {
       const s0 = Math.round((PAN0 - R.B.rec0) / DT), s = Math.max(s0, Math.min(R.B.NS - 1, Math.round((t - R.B.rec0) / DT)));
       const a = R.cumA[s] - R.cumA[s0], b = R.cumB[s] - R.cumB[s0];
-      lostN.textContent = '+' + (b - a) + ' 次'; lostN.style.color = 'var(--red)';
-      lostT.textContent = `整條 10 公里：現在的做法 ${a} 次，一律回中線 ${b} 次`;
+      g.lostN.textContent = '+' + (b - a) + ' 次'; g.lostN.style.color = 'var(--red)';
+      g.lostT.textContent = `整條 10 公里：現在的做法 ${a} 次，一律回中線 ${b} 次`;
     }
     ctx.globalAlpha = fade; ctx.font = '600 13px ' + FONT; ctx.textAlign = 'center';
     for (const [x, y, s, hi] of tags) {
@@ -268,11 +279,14 @@
       ctx.fillStyle = hi ? '#0c0b09' : '#f1ece1'; ctx.fillText(s, x, yy - 7);
     }
     ctx.textAlign = 'left'; ctx.globalAlpha = 1;
-    requestAnimationFrame(frame);
   }
-  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) setStep(+e.target.dataset.step); }, { rootMargin: '-45% 0px -45% 0px' });
-  document.querySelectorAll('.step').forEach(s => io.observe(s));
-  step = -1; setStep(0);
-  requestAnimationFrame(frame);
+  const io = new IntersectionObserver(es => { for (const e of es) { const g = figs.find(q => q.el === e.target); g.vis = e.isIntersecting; } }, { rootMargin: '50px 0px' });
+  figs.forEach(g => io.observe(g.el));
+  let last = performance.now();
+  (function loop(now) {
+    const dtw = Math.min(0.1, (now - last) / 1000); last = now;
+    for (const g of figs) if (g.vis) draw(g, dtw);
+    requestAnimationFrame(loop);
+  })(last);
   buildRules();
 })();

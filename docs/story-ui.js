@@ -20,21 +20,37 @@ function commentHTML(key) {
   return `<div class="cm"><div class="cm-h"><span class="cm-av">${AV}</span><span><span class="cm-who">${pf} 網友</span><br><span class="cm-pf"><i style="background:${PF[pf]}"></i>上一支影片的留言</span></span></div>` +
     `<p class="cm-t">${text}</p><div class="cm-f">${HEART}${likes.toLocaleString('zh-TW')} 個讚</div></div>`;
 }
+// 每一題答案下面的模擬圖（story.js 會找 data-scene 來播）
+const FIGS = [
+  { scene: 'q1', hud: '有內線龜車的那一次・畫面快轉 3 倍', again: true,
+    cap: ['跟著這台<b>想開 <span class="tw">127</span></b> 的車。紅色<span class="key"></span>是開 90、待在內線不走的龜車；虛線框<span class="ghost"></span>是同一台車在龜車照規矩讓開那次的位置。兩台拉開的距離，就是它被拖慢的時間。', '這台是被拖得最久的其中一台。按「換一批車再跑」，看看別批車的結果。'] },
+  { scene: 'q2', hud: '超完車一律回中線的那一次・畫面快轉 3 倍',
+    cap: ['跟著這台<b>想開 <span class="tw">106</span></b> 的車，它是乖乖開速限的人。虛線框<span class="ghost"></span>是同一台車照現在的做法開到的位置。', '這台車的結果跟開速限的人的中位數差不多：每 10 公里多花 2 秒，沒有變快。'] },
+  { scene: 'q3', hud: '超完車一律回中線・正在換車道的車是紅色',
+    cap: ['同一個「一律回中線」的模擬，鏡頭沿著路往前走，<span class="hl">正在換車道的車是紅色</span>。右上角在數：整條 10 公里的路上，比現在的做法多換了幾次車道。'] },
+  { scene: 'q4', hud: '後面有車就讓的那一次・畫面快轉 3 倍',
+    cap: ['跟著這台<b>想開 <span class="tw">120</span></b> 的車。虛線框<span class="ghost"></span>是它照現在的做法開到的位置；這一次，它跑在虛線框<b>前面</b>。', '這台車的結果跟很趕的人的中位數差不多：每 10 公里快 3.5 秒。'] },
+];
+const figHTML = j => { const f = FIGS[j]; return `
+ <figure class="sim qfig" data-scene="${f.scene}" id="ch-${j + 1}">
+  <div class="simbox"><canvas aria-label="問題${'一二三四'[j]}的模擬動畫"></canvas><div class="shud"><i></i><span>${f.hud}</span></div><div class="slost" aria-live="polite"><b></b><span></span></div></div>
+  <div class="sctl"><button type="button" class="pause">暫停</button><button type="button" class="replay">重播</button>${f.again ? '<button type="button" class="again">換一批車再跑</button>' : ''}</div>
+  <figcaption>${f.cap.map(p => `<p>${p}</p>`).join('')}${f.again ? '<p class="runs"></p>' : ''}</figcaption>
+ </figure>`; };
 const ANSWERS = [
   { q: 'q1', ctx: '台中・車少・龜車開 90、待內線 3 分鐘｜跟同一批龜車會讓相比', chart: 'groups', who: '誰被拖慢了？每 10 公里多花幾秒',
-    body: ['龜車擋在內線時，後面想開快的車只能跟著慢下來，等旁邊車道有空檔才切得出去。被拖住的是<b>想開快的人</b>；乖乖開速限的人本來就開不快，幾乎沒差。', '三站都一樣，很趕的人多花最多（中壢 8.5 秒、岡山 16.9 秒）。岡山開速限的人也多了 3.8 秒。'],
-    go: '#ch-1' },
+    body: ['龜車擋在內線時，後面想開快的車只能跟著慢下來，等旁邊車道有空檔才切得出去。被拖住的是<b>想開快的人</b>；乖乖開速限的人本來就開不快，幾乎沒差。', '三站都一樣，很趕的人多花最多（中壢 8.5 秒、岡山 16.9 秒）。岡山開速限的人也多了 3.8 秒。'] },
   { q: 'q2', ctx: '台中・車少・內線沒有龜車｜跟現在的做法相比', big: '+2', unit: '秒', slower: true, who: '乖乖開速限的人，沒有變快',
     precise: '2.1 秒・三組設定 1.9～3.5 秒・20 次有 14 次變慢',
     body: ['規定超完車一律回中線，開速限的人沒有變快，每 10 公里反而多花 2 秒。', '很趕的人會變快還是變慢，要看大家被擋住時多常往左超車：超得少就變慢，超得多就變快（下圖）。'],
-    chart: 'pleft', go: '#ch-2' },
+    chart: 'pleft' },
   { q: 'q3', ctx: '台中・車少・超完車一律回中線｜跟現在的做法相比', big: '+52', unit: '次', slower: true, who: '換車道次數變多了',
     precise: '每 100 台車各開 10 公里，合計多換 51.9 次・三組設定 48.7～56.2 次・20 次全部增加',
-    body: ['這位網友擔心的「進進出出」，實驗裡確實出現了。一律回中線之後，每 100 台車開 10 公里多換 52 次車道，等於每台車<b>每開 20 公里多換一次</b>。', '急煞也多了：每 100 台車開 10 公里多 6.5 次。'], go: '#ch-3' },
+    body: ['這位網友擔心的「進進出出」，實驗裡確實出現了。一律回中線之後，每 100 台車開 10 公里多換 52 次車道，等於每台車<b>每開 20 公里多換一次</b>。', '急煞也多了：每 100 台車開 10 公里多 6.5 次。'] },
   { q: 'q4', ctx: '台中・車少・內線沒有龜車｜跟現在的做法相比', big: '−4', unit: '秒', slower: false, who: '很趕的人變快了',
     precise: '−3.5 秒・三組設定 −3.5～−4.7 秒・20 次有 17 次變快',
     body: ['「後面有車就讓」：開到速限可以待在內線，但後方 90 公尺內有更快的車，就切回中線讓他過。這是我們替法條「不堵塞行車」定的判準，法條本身沒寫怎麼判斷。', '結果很趕的人每 10 公里快了約 4 秒，想開快一點的人多花 4.9 秒、開速限的人多花 1.1 秒。'],
-    sub: [['想開快一點的人', '+4.9 秒'], ['乖乖開速限的人', '+1.1 秒']], go: '#ch-4' },
+    sub: [['想開快一點的人', '+4.9 秒'], ['乖乖開速限的人', '+1.1 秒']] },
 ];
 document.getElementById('qlist').innerHTML = ANSWERS.map((a, j) => `
  <article class="qa"><div>${commentHTML(a.q)}</div>
@@ -44,8 +60,7 @@ document.getElementById('qlist').innerHTML = ANSWERS.map((a, j) => `
    ${a.body.map(p => `<p>${p}</p>`).join('')}
    ${a.big && a.chart ? `<div class="chart" data-chart="${a.chart}"></div>` : ''}
    ${a.sub ? `<div class="sub2">${a.sub.map(([k, v]) => `<span>${k}：<b>${v}</b></span>`).join('')}</div>` : ''}
-   ${a.go ? `<a class="go" href="${a.go}">往下看這題的實驗畫面 ↓</a>` : '<span class="go" style="color:var(--mute)">這題的實驗畫面製作中</span>'}
-  </div></article>`).join('');
+  </div></article>${figHTML(j)}`).join('');
 document.querySelectorAll('[data-cm]').forEach(el => el.innerHTML = commentHTML(el.dataset.cm));
 
 // ── 圖表：數字直接讀 data/summary.json（和 results/summary.csv 同一份） ──
@@ -77,7 +92,7 @@ fetch('data/summary.json').then(r => r.json()).then(SUM => {
   // 橫條圖：0 在中間，正數（變慢）往右、負數（變快）往左
   function bars(el, groups, lo, hi, unit, cap) {
     const W = Math.max(300, Math.min(560, el.clientWidth || 520)), L = W < 440 ? 118 : 150, R = 66, rowH = 30, head = 28;
-    const rows = groups.reduce((n, gr) => n + gr.rows.length, 0), H = groups.length * head + rows * rowH + 22;
+    const rows = groups.reduce((n, gr) => n + gr.rows.length, 0), H = groups.filter(gr => gr.title).length * head + Math.max(0, groups.length - 1) * 10 + rows * rowH + 24;
     const X = v => L + (v - lo) / (hi - lo) * (W - L - R);
     let y = 0, svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${groups.map(gr => gr.title + '：' + gr.rows.map(r => r[0] + ' ' + f1(r[1]) + unit).join('，')).join('；')}">`;
     groups.forEach((gr, gi) => {
@@ -104,10 +119,6 @@ fetch('data/summary.json').then(r => r.json()).then(SUM => {
       '很趕的人（灰色）：超得少就變慢、超得多就變快，方向會翻過來。開速限的人：三種情況都沒有變快，三站都一樣。');
   }
 });
-// 留言牆
-const wall = document.getElementById('wall'), mob = innerWidth < 768;
-const SPOT = [[46, 14], [71, 17], [50, 32], [74, 36]];
-['w1', 'q1', 'w2', 'q4'].forEach((k, j) => { const d = document.createElement('div'); d.innerHTML = commentHTML(k); const c = d.firstChild; if (!mob) { c.style.left = SPOT[j][0] + '%'; c.style.top = SPOT[j][1] + '%'; } wall.appendChild(c); });
 // 影片：填了影片編號才可播放，點了才載入（不追蹤網址）
 const vf = document.getElementById('vframe'), vb = document.getElementById('vplay'), yt = vf.dataset.yt;
 if (!yt) document.getElementById('vsec').hidden = true; else document.getElementById('vsoon').hidden = true;
