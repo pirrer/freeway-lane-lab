@@ -13,7 +13,8 @@ SEND=1200.;WARM=300.
 def make(site,flow=3600,seed=0,slow_cap=95.,slow_share=.20,slow_pool=.20,speed='etc',entry_inner=.34,slow_offset=None):
     """slow_pool：內線進場小客車中，駕駛風格最慢、期望速度不超過 slow_cap 的比例（基準設定，各實驗相同）。
     slow_share：其中被指定「留在內線」的比例（不超過 slow_pool 時從這群裡抽；超過時擴大這群）。
-    slow_offset（新版定義，給數字就啟用）：龜車＝從內線進場的小客車中隨機抽 slow_share 比例，期望速度固定為「速限＋slow_offset」km/h；
+    slow_offset（新版定義，給數字就啟用）：龜車台數＝主線小客車（不含匝道車）的 slow_share 比例，從內線進場的小客車中隨機抽，
+    期望速度固定為「速限＋slow_offset」km/h。台數以全部主線小客車為基準，換道參數（entry_inner）不同時台數仍相同。
     只有這些車被改速度，其他車全照 ETC 實測。slow_share=0 時沒有任何車被改。此時 slow_cap、slow_pool 不使用。"""
     p=PARAMS[site];frac,hvy,car,bus,truck=p['ramp_share'],p['heavy_share'],p['speed_S'],p['speed_L'],p['speed_T']
     rng=np.random.default_rng(828700+1000*flow+seed)
@@ -43,7 +44,8 @@ def make(site,flow=3600,seed=0,slow_cap=95.,slow_share=.20,slow_pool=.20,speed='
         wish[low]=np.minimum(wish[low],slow_cap)
         locked=low[:round(len(inside)*slow_share)]
     else:
-        locked=rng.permutation(inside)[:round(len(inside)*slow_share)]
+        k=round(slow_share*((typ==0)&(route!=3)).sum());assert k<=len(inside),'內線進場的小客車不夠抽'
+        locked=rng.permutation(inside)[:k]
         wish[locked]=lim+slow_offset
     measured=(arr>=WARM)&(route!=3)
     return dict(arr=arr,route=route,typ=typ,wish=wish/3.6,head=head,accept=accept,key=key,limit=lim/3.6),locked,measured

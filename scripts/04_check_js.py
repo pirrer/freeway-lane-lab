@@ -16,5 +16,6 @@ for(const k of ['arr','wish','head','accept','key'])c[k]=Float64Array.from(c[k])
 const r=sim(c,c.rule,.28,c.sticky,180,null,c.opt);console.log(JSON.stringify({{end:Array.from(r.end),ch:r.laneChanges,hb:r.hardBrakes,cl:r.close15,km:r.km}}));"""
     out=json.loads(subprocess.run(['node','-e',js],input=json.dumps(fx),capture_output=True,text=True,check=True).stdout)
     d=np.abs(np.array(out['end'])-ex).max();worst=max(worst,d)
+    if (int(o[:,7].sum()),int(o[:,2].sum()),int(o[:,6].sum()))!=(out['cl'],out['ch'],out['hb']) or abs(o[:,8].sum()-out['km'])>1e-6:worst=max(worst,1.)   # 計數器失配也算失敗
     print(site,flow,seed,'rule',rule,'slow',slow,'tau',tau,'lc',lc,'v3',e2,'| max end diff',d,'| close',int(o[:,7].sum()),out['cl'],'| changes',int(o[:,2].sum()),out['ch'],'| hard',int(o[:,6].sum()),out['hb'],'| km',round(o[:,8].sum(),6),round(out['km'],6))
 print('OK' if worst<1e-6 else 'MISMATCH');sys.exit(0 if worst<1e-6 else 1)

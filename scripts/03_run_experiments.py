@@ -6,7 +6,7 @@
   B 拿掉例外：在內側、前方不受阻、時速高於 50 時，不管多快都嘗試回中線。
   回中線都是「嘗試」，機率用分站校準值，還要通過前後安全間距。
 龜車實驗（定義：開在內線、沒在超車、後面有車想過卻不讓的車）：
-  從內線進場的小客車隨機抽 20%，期望速度固定為「速限＋offset」（offset＝−20、−15、−10、−5、0 km/h；台中、岡山即 90～110）。
+  台數固定為主線小客車的 9%（約等於台中內線進場小客車的兩成），從內線進場的小客車隨機抽，期望速度固定為「速限＋offset」（offset＝−20、−15、−10、−5、0 km/h；台中、岡山即 90～110）。
   兩臂是同一批車、同樣速度，只差一件事：對照臂照規則（C 或 A）嘗試回中線，實驗臂進場後 180 秒內完全不離開內側（不只是不讓後車，也不靠右）。
   每批約有數十台被指定（同時在路上約數台），不是單一一台；被指定的車只改速度與「不走」，跟車與換道風格照原駕駛。
   以 C 為主：C 之下開到速限的車，後面有想開更快的車就要讓，所以「速限＋0」那格量的是「開 110、後面有人想過也不讓」的代價；A 之下這格的對照臂本來就可以不讓，只當參考。
@@ -59,7 +59,7 @@ def job(a):
     rows+=[dict(K,metric=k,diff=y[i]-x[i],n=0) for i,k in ((2,'換道每千車公里'),(3,'急煞每千車公里'),(4,'追近每千車公里'))]
     return rows
 J=[];OFF=(-20,-15,-10,-5,0)
-def add(flow,exp,rule,offset=0,share=.2,hold=180.,mode='擬真'):
+def add(flow,exp,rule,offset=0,share=.09,hold=180.,mode='擬真'):
     global J;J+=[(s,i,flow,exp,rule,offset,share,hold,mode) for s in SITES for i in SEEDS]
 for mode in ('擬真','簡化'):
     for flow in (1800,3600,5400):
@@ -67,7 +67,7 @@ for mode in ('擬真','簡化'):
 for flow in (1800,3600):
     for o in OFF:
         add(flow,'龜車不讓','C',o);add(flow,'龜車不讓','A',o);add(flow,'龜車不讓','C',o,mode='簡化')
-        if flow==1800:add(flow,'龜車不讓','C',o,share=.1)
+        if flow==1800:add(flow,'龜車不讓','C',o,share=.045)
     for o in (-20,0):
         for h in (60.,300.):add(flow,'龜車不讓','C',o,hold=h)
     for md in ('擬真｜超車機率0.05','擬真｜超車機率0.38'):   # 超車頻率敏感度（校準值只靠車道占比推得）
@@ -84,6 +84,6 @@ s=g.agg(['mean','median','std','count','min','max']).reset_index();s['ci95']=s['
 s['lo']=s['mean']-s.ci95;s['hi']=s['mean']+s.ci95
 s['share_slower']=g.apply(lambda v:(v>0).mean()).values
 s.to_csv(R/'results'/'summary.csv',index=False,encoding='utf-8',float_format='%.6f')
-v=s[(s['mode']=='擬真')&(((s.share==.2)&(s.hold==180))|(s.exp=='規則'))]
+v=s[(s['mode']=='擬真')&(((s.share==.09)&(s.hold==180))|(s.exp=='規則'))]
 for f in (1800,3600):
     print('==',f);print(v[v.flow==f].pivot_table(index=['exp','rule','offset','metric'],columns='site',values='mean').round(2).to_string())
