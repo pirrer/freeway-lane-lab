@@ -1,0 +1,20 @@
+"""確認網站的 JavaScript 引擎（docs/sim.js）與 Python 引擎在同一批車上輸出一致。需要 node。"""
+import sys,json,subprocess,numpy as np
+from pathlib import Path
+R=Path(__file__).resolve().parent.parent;sys.path.insert(0,str(R/'model'))
+from engine import sim
+from scenario import make
+worst=0
+for site,flow,seed,rule,slow in [('台中',3600,0,0,0),('中壢',3600,1,1,0),('岡山',1800,2,0,1),('台中',5400,3,2,1)]:
+    c,locked,low,inside=make(site,flow,seed)
+    s=np.zeros(len(c['arr']),np.bool_)
+    if slow:s[locked]=True
+    o,en,ex,*_=sim(c['arr'],c['route'],c['typ'],c['wish'],c['head'],c['accept'],c['key'],c['limit'],rule,.28,s,180.)
+    fx={k:(v.tolist() if hasattr(v,'tolist') else v) for k,v in c.items()};fx['sticky']=s.astype(int).tolist();fx['rule']=rule
+    js=f"""const {{sim}}=require('{(R/'docs'/'sim.js').as_posix()}');const c=JSON.parse(require('fs').readFileSync(0,'utf8'));
+for(const k of ['arr','wish','head','accept','key'])c[k]=Float64Array.from(c[k]);for(const k of ['route','typ'])c[k]=Int32Array.from(c[k]);
+const r=sim(c,c.rule,.28,c.sticky,180);console.log(JSON.stringify({{end:Array.from(r.end),ch:r.laneChanges,hb:r.hardBrakes,km:r.km}}));"""
+    out=json.loads(subprocess.run(['node','-e',js],input=json.dumps(fx),capture_output=True,text=True,check=True).stdout)
+    d=np.abs(np.array(out['end'])-ex).max();worst=max(worst,d)
+    print(site,flow,seed,'rule',rule,'slow',slow,'| max end diff',d,'| changes',int(o[:,2].sum()),out['ch'],'| hard',int(o[:,6].sum()),out['hb'],'| km',round(o[:,8].sum(),6),round(out['km'],6))
+print('OK' if worst<1e-6 else 'MISMATCH')

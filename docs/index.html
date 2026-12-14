@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>國道超車道模擬實驗｜自己跑跑看</title>
+<meta name="description" content="用高公局國道一號真實偵測器資料設定車流，自己調整 110 例外與內線慢車，看守速限與想超速的人各多花幾秒。">
+<style>
+:root{--ink:#0c0b09;--paper:#f1ece1;--red:#db4a3a;--mute:#968f80;--line:#2a2723}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:"Taipei Sans TC Beta","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.6}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:clamp(26px,4.5vw,40px);margin:0 0 6px;font-weight:900;letter-spacing:.02em}
+h1 em{font-style:normal;background:var(--red);padding:0 .2em}
+h2{font-size:22px;margin:38px 0 10px;font-weight:800}
+p{margin:.4em 0}
+.lead{color:var(--paper);font-size:17px}
+.muted{color:var(--mute);font-size:14px}
+.panel{border:1px solid var(--line);border-radius:6px;padding:16px;margin-top:16px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 22px}
+label{display:block;font-size:15px}
+select,input[type=range]{width:100%;margin-top:6px}
+select{background:#1a1815;color:var(--paper);border:1px solid var(--line);padding:6px;border-radius:4px;font-size:15px}
+.toggle{display:flex;gap:6px;margin-top:6px}
+.toggle button{flex:1;background:#1a1815;color:var(--paper);border:1px solid var(--line);padding:7px 4px;border-radius:4px;font-size:14px;cursor:pointer}
+.toggle button.on{background:var(--paper);color:var(--ink);font-weight:700}
+.val{color:var(--red);font-weight:700}
+#run{margin-top:16px;width:100%;background:var(--red);color:var(--paper);border:0;padding:12px;font-size:18px;font-weight:800;border-radius:5px;cursor:pointer}
+#run:disabled{opacity:.5;cursor:wait}
+canvas{width:100%;display:block;background:#15130f;border-radius:4px}
+.roadlabel{font-size:14px;color:var(--mute);margin:10px 0 4px;display:flex;justify-content:space-between}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:400}
+.pos{color:var(--red)}
+.big{font-size:20px;font-weight:800}
+.legend span{display:inline-block;margin-right:14px}
+.dot{display:inline-block;width:12px;height:6px;margin-right:5px;vertical-align:middle}
+footer{margin-top:40px;color:var(--mute);font-size:14px}
+a{color:var(--paper)}
+.fixed{border-left:3px solid var(--red);padding-left:12px;margin:18px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>國道內線開 110 不讓，<em>誰</em>變慢了？</h1>
+<p class="lead">用高公局國道一號三個測站的真實資料設定車流，自己改規則，看同一批車多花或少花幾秒。</p>
+<p class="fixed">這次實驗由 Claude 和 OpenAI 最新的模型建置並互相檢核，資料完全開源，歡迎下載驗證並延伸使用</p>
+
+<div class="panel">
+ <div class="controls">
+  <label>測站
+   <select id="site"><option value="中壢">中壢（速限 100）</option><option value="台中" selected>台中（速限 110）</option><option value="岡山">岡山（速限 110）</option></select>
+  </label>
+  <label>車流量
+   <select id="flow"><option value="1800">車少（每小時 1,800 輛）</option><option value="3600" selected>車多（每小時 3,600 輛）</option></select>
+  </label>
+  <label>開到速限可以留內線（110 例外）
+   <div class="toggle" id="exc"><button data-v="1" class="on">保留（現行）</button><button data-v="0">拿掉</button></div>
+  </label>
+  <label>內線慢車（開不到速限還不走）
+   <div class="toggle" id="slow"><button data-v="0">沒有</button><button data-v="1" class="on">有</button></div>
+  </label>
+  <label>慢車占內線進場小客車 <span class="val" id="shareV">20%</span>
+   <input type="range" id="share" min="5" max="30" step="5" value="20">
+  </label>
+  <label>慢車留在內線 <span class="val" id="holdV">180 秒</span>
+   <input type="range" id="hold" min="30" max="300" step="30" value="180">
+  </label>
+ </div>
+ <button id="run">跑實驗</button>
+ <p class="muted" id="status">每次跑 5 批不同的車，每批都拿「現行規則、沒有慢車」當對照。大約需要 10～30 秒。</p>
+</div>
+
+<div class="panel" id="resultPanel" hidden>
+ <h2 style="margin-top:0">你的設定，比對照組多花幾秒（每 10 公里）</h2>
+ <table id="result"></table>
+ <p class="muted">正數＝變慢、負數＝變快。只計主線進場、沒有被指定為慢車的車；括號是 5 批中最小到最大。網站版的亂數與正式實驗不同，數字會接近但不完全一樣，正式結果在下方。</p>
+
+ <div class="roadlabel"><span>對照組：現行規則、沒有慢車</span><span id="clock">0:00</span></div>
+ <canvas id="roadA" height="110"></canvas>
+ <div class="roadlabel"><span>你的設定</span><span>路段 0.5～3.5 公里（慢車進場後留在內線的範圍）</span></div>
+ <canvas id="roadB" height="110"></canvas>
+ <p class="legend muted"><span><i class="dot" style="background:#f1ece1"></i>小客車</span><span><i class="dot" style="background:#968f80;width:20px"></i>大型車</span><span><i class="dot" style="background:#db4a3a"></i>留在內線的慢車</span>上方是內側車道，畫面 20 倍速。</p>
+</div>
+
+<h2>正式實驗結果（每格 20 批）</h2>
+<p class="muted">每小時 3,600 輛，每 10 公里多花的秒數。中壢／台中／岡山。</p>
+<table id="official"></table>
+
+<h2>這個實驗回答不了什麼</h2>
+<ul class="muted">
+ <li>這是電腦模擬，不是道路實測，不能直接當成政策效果或事故率。</li>
+ <li>換道瞬間完成，沒有反應延遲；駕駛行為沒有用台灣的逐車軌跡校準。</li>
+ <li>換道規則會留足空間，「快撞上」的危險情況幾乎不會出現，因此不能拿來比較安全。急煞次數只能當相對比較。</li>
+ <li>現實中內線慢車有多少、留多久，沒有實測資料，滑桿是情境設定。</li>
+ <li>接近塞車（每小時 5,400 輛）時結果大幅跳動，判斷不出方向。</li>
+</ul>
+
+<footer>
+ <p>資料：<a href="https://tisvcloud.freeway.gov.tw/">交通部高速公路局交通資料庫</a> VD 歷史檔，國一北上中壢 61.580 km、台中 177.990 km、岡山 348.002 km，2026 年 3 月 2～15 日。資料不代表高公局對本實驗結論的推薦或核准。</p>
+ <p>程式、資料與重跑方法：<a href="https://github.com/pirrer/freeway-lane-lab">github.com/pirrer/freeway-lane-lab</a>　下載：<a href="data/summary.csv">正式結果 CSV</a>　<a href="data/site_params.json">模擬參數</a></p>
+ <p>製作：fOx Hsiao</p>
+</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let P=null,frames=null,anim=null;
+const state={exc:1,slow:1};
+for(const id of ['exc','slow'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  for(const x of $(id).children)x.classList.toggle('on',x===b);state[id]=+b.dataset.v;});
+$('share').oninput=()=>$('shareV').textContent=$('share').value+'%';
+$('hold').oninput=()=>$('holdV').textContent=$('hold').value+' 秒';
+fetch('data/site_params.json').then(r=>r.json()).then(j=>P=j);
+const GROUPS=[['atLimit','想開到速限的人'],['over10','想超速 10 公里以內'],['overMore','想超速 10 公里以上'],['slow10','比速限慢 10 公里以上']];
+const fmt=x=>(x>0?'+':'')+x.toFixed(1);
+$('run').onclick=()=>{
+  if(!P)return;$('run').disabled=true;$('status').textContent='跑第 1 批…';
+  const w=new Worker('worker.js');
+  w.onmessage=e=>{const d=e.data;
+    if(d.type==='progress'){$('status').textContent=`已跑完 ${d.done}／${d.seeds} 批`;return;}
+    w.terminate();$('run').disabled=false;$('status').textContent='完成。可以改設定再跑一次。';show(d.rows);frames=d.frames;play();};
+  w.postMessage({P,site:$('site').value,flow:+$('flow').value,keepException:!!state.exc,slowOn:!!state.slow,slowShare:$('share').value/100,hold:+$('hold').value,seeds:5});
+};
+function show(rows){
+  const stat=k=>{const v=rows.map(r=>r[k]).filter(Number.isFinite);const m=v.reduce((a,b)=>a+b,0)/v.length;return [m,Math.min(...v),Math.max(...v)]};
+  let h='<tr><th>後車</th><th>多花的秒數</th></tr>';
+  for(const [k,lab] of GROUPS){const [m,a,b]=stat(k);h+=`<tr><td>${lab}</td><td><span class="big ${m>0.05?'pos':''}">${fmt(m)}</span> <span class="muted">(${fmt(a)}～${fmt(b)})</span></td></tr>`;}
+  const [c]=stat('changes'),[hb]=stat('hard');
+  h+=`<tr><td>換道次數（每千車公里）</td><td>${fmt(c)}</td></tr><tr><td>急煞次數（每千車公里）</td><td>${fmt(hb)}</td></tr>`;
+  $('result').innerHTML=h;$('resultPanel').hidden=false;
+}
+function play(){
+  cancelAnimationFrame(anim);const A=$('roadA'),B=$('roadB');let f=0,last=0;
+  const X0=500,X1=3500;f=240;
+  function draw(cv,snap,lanes){
+    const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.height/ (cv._d||1);
+    if(!cv._d){cv._d=dpr;cv.width=W*dpr;cv.height=H*dpr;}
+    const ctx=cv.getContext('2d');ctx.setTransform(cv._d,0,0,cv._d,0,0);const w=W,h=cv.height/cv._d;
+    ctx.fillStyle='#15130f';ctx.fillRect(0,0,w,h);
+    const lh=h/lanes;ctx.strokeStyle='#3a362f';ctx.setLineDash([8,10]);
+    for(let i=1;i<lanes;i++){ctx.beginPath();ctx.moveTo(0,i*lh);ctx.lineTo(w,i*lh);ctx.stroke();}
+    ctx.setLineDash([]);const sx=w/(X1-X0);
+        if(!snap)return;
+    for(let k=0;k<snap.length;k+=4){const x=snap[k];if(x<X0||x>X1)continue;const ln=snap[k+1];if(ln>=lanes)continue;
+      const big=snap[k+2],slow=snap[k+3];ctx.fillStyle=slow?'#db4a3a':big?'#968f80':'#f1ece1';
+      const len=(big?14:4.6)*sx;const L=Math.max(big?14:7,len);ctx.fillRect((x-X0)*sx-L,ln*lh+lh*.25,L,lh*.5);}
+  }
+  function tick(ts){if(ts-last>50){last=ts;f=f+1>=Math.min(frames.base.length,frames.alt.length)?240:f+1;
+      draw(A,frames.base[f],3);draw(B,frames.alt[f],3);const s=f;$('clock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}
+    anim=requestAnimationFrame(tick);}
+  anim=requestAnimationFrame(tick);
+}
+fetch('data/summary.json').then(r=>r.json()).then(S=>{
+  const pick=(exp,m)=>['中壢','台中','岡山'].map(s=>S.find(r=>r.exp===exp&&r.metric===m&&r.site===s&&r.flow===3600&&r.share===0.2&&r.hold===180)).map(r=>fmt(r.mean)).join('／');
+  let h='<tr><th>後車</th><th>拿掉 110 例外</th><th>20% 內線慢車留 3 分鐘</th></tr>';
+  for(const [m,lab] of [['開到速限','想開到速限的人'],['超速10以內','想超速 10 公里以內'],['超速10以上','想超速 10 公里以上'],['換道每千車公里','換道次數（每千車公里）'],['急煞每千車公里','急煞次數（每千車公里）']])
+    h+=`<tr><td>${lab}</td><td>${pick('拿掉110例外',m)}</td><td>${pick('內線慢車',m)}</td></tr>`;
+  $('official').innerHTML=h;});
+</script>
+</body>
+</html>
