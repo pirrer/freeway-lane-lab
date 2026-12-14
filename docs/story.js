@@ -5,7 +5,7 @@
   const S = await fetch('data/sites.json').then(r => r.json());
   const P = S[SITE], LIM = P.limit;
   const opt = { tau: 0.5, lcdur: 3, pleft: P.lane.pleft, pright: P.lane.pright };
-  const hud = document.getElementById('hud');
+  const hud = document.getElementById('hudT');
 
   function recorder(N, X, L) {
     return (t, m, ix, x, v, ln, typ, sticky, entry, hd, fr, lcu) => {
@@ -74,7 +74,7 @@
     step = k; fade = 0;
     if (k === 2) { t = follow0; } else if (t > 1150 || t < 600) t = 700;
     labels = [];
-    document.querySelectorAll('.qt').forEach((q, j) => { clearTimeout(q._t); if (k === 0) q._t = setTimeout(() => q.classList.add('on'), 250 + j * 350); else q.classList.remove('on'); });
+    document.querySelectorAll('#wall .cm').forEach((q, j) => { clearTimeout(q._t); if (k === 0) q._t = setTimeout(() => q.classList.add('on'), 250 + j * 350); else q.classList.remove('on'); });
     lostBox.style.opacity = k === 2 ? 1 : 0;
     hud.textContent = k === 2 ? '有內線龜車的那一次・畫面快轉 3 倍' : '國道一號台中段・每小時 1,800 台';
   }
@@ -110,7 +110,10 @@
     // 路面
     ctx.fillStyle = '#0c0b09'; ctx.fillRect(0, 0, W, H);
     ctx.globalAlpha = fade;
-    ctx.fillStyle = '#1d1b17'; ctx.fillRect(0, top - LH * 0.45, W, 3 * LH + LH * 0.9);
+    const rg = ctx.createLinearGradient(0, top - LH * 0.45, 0, top + 3.45 * LH);
+    rg.addColorStop(0, '#191714'); rg.addColorStop(0.5, '#23211d'); rg.addColorStop(1, '#191714');
+    ctx.fillStyle = rg; ctx.fillRect(0, top - LH * 0.45, W, 3 * LH + LH * 0.9);
+    ctx.fillStyle = '#12110e'; ctx.fillRect(0, top - LH * 0.45, W, 2); ctx.fillRect(0, top + 3.45 * LH - 2, W, 2);
     ctx.fillStyle = '#d9a93a'; ctx.fillRect(0, top - 2, W, 3);
     ctx.fillStyle = '#cfc8ba'; ctx.fillRect(0, top + 3 * LH - 1, W, 3);
     ctx.fillStyle = 'rgba(241,236,225,.55)';
@@ -118,6 +121,10 @@
     for (let l = 1; l < 3; l++) for (let m = -dashOff - meters / 2 - 30; m < meters / 2 + 30; m += 30) {
       ctx.fillRect(W / 2 + m * sxm, top + l * LH - 1, 10 * sxm, 2);
     }
+    // 車道名稱
+    ctx.globalAlpha = fade * 0.9; ctx.font = '600 12px "Noto Sans TC",system-ui'; ctx.fillStyle = '#8c8577';
+    ['內線', '中線', '外線'].forEach((nm, k) => { ctx.fillStyle = 'rgba(12,11,9,.75)'; ctx.fillRect(10, top + k * LH + LH / 2 - 10, 38, 20); ctx.fillStyle = '#a39b8b'; ctx.fillText(nm, 17, top + k * LH + LH / 2 + 4); });
+    ctx.globalAlpha = fade;
     // 里程（每 100 公尺）
     ctx.fillStyle = 'rgba(163,155,139,.8)'; ctx.font = '12px system-ui';
     for (let k = Math.ceil((camX - meters / 2) / 100) * 100; k < camX + meters / 2; k += 100) {
@@ -130,7 +137,12 @@
       ctx.globalAlpha = fade * alpha;
       ctx.beginPath(); ctx.roundRect(px - len, y, len, h, Math.min(5, h / 3));
       if (outline) { ctx.setLineDash([5, 4]); ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.stroke(); ctx.setLineDash([]); }
-      else { ctx.fillStyle = col; ctx.fill(); ctx.fillStyle = 'rgba(12,11,9,.35)'; ctx.fillRect(px - Math.max(4, len * 0.22), y + 2, 2, h - 4); }
+      else {
+        ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3; ctx.fillStyle = col; ctx.fill(); ctx.restore();
+        ctx.fillStyle = 'rgba(12,11,9,.32)';
+        if (len > LH * 1.2) ctx.fillRect(px - len * 0.24, y + 2, 2, h - 4);   // 大型車：車頭與貨廂分界
+        else { ctx.fillRect(px - len * 0.34, y + h * 0.16, len * 0.12, h * 0.68); ctx.fillRect(px - len * 0.86, y + h * 0.2, len * 0.08, h * 0.6); } // 前後擋風玻璃
+      }
     };
     const showLab = step === 1 && fade > 0.9;
     if (showLab && (labels.length === 0 || labels.some(i => { const p = pos(R, i, t); if (!p) return true; const px = (p[0] - camX) * sxm + W / 2; return px < 30 || px > W - 10; }))) labels = pickLabels(W, sxm);
@@ -169,12 +181,6 @@
     ctx.textAlign = 'left'; ctx.globalAlpha = 1;
     requestAnimationFrame(frame);
   }
-  // 留言
-  const Q = [['一堆路隊長卡在內線，按喇叭也沒用', 'Instagram・376 個讚'], ['左側內線永遠都有龜車', 'YouTube・245 個讚'], ['超完車就得離開', 'Facebook・283 個讚'],
-    ['後面有車來必須要切回外側，你管他有無超速', 'YouTube・197 個讚'], ['如果真的內側只用來超車，外側就塞爆了', 'Facebook・144 個讚'], ['能開 110 表示沒堵車啦', 'YouTube・19 個讚']];
-  const box = document.getElementById('quotes'), mob = innerWidth < 640;
-  const SPOT = mob ? [[4, 5], [46, 12], [6, 52], [44, 58], [4, 64], [46, 70]] : [[44, 8], [70, 14], [50, 30], [74, 38], [48, 86], [72, 88]];
-  Q.forEach(([q, src], j) => { const d = document.createElement('div'); d.className = 'qt'; d.style.left = SPOT[j][0] + '%'; d.style.top = SPOT[j][1] + '%'; d.innerHTML = `「${q}」<small>${src}</small>`; box.appendChild(d); });
   // 捲動
   const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) setStep(+e.target.dataset.step); }, { rootMargin: '-45% 0px -45% 0px' });
   document.querySelectorAll('.step').forEach(s => io.observe(s));

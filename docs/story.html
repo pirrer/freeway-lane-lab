@@ -3,89 +3,204 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>國道內線開 110 不讓，誰變慢了？</title>
-<meta name="description" content="用國道一號真實資料做的電腦實驗：內線開 110 不讓，到底誰變慢了。">
+<title>內線開 110，誰變慢了？｜國道超車道開源實驗</title>
+<meta name="description" content="上一支影片底下兩千多則留言在吵同一件事。我們用國道一號真實資料做了一個開源實驗，一題一題回答。">
+<link rel="preload" href="fonts/sans-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--ink:#0c0b09;--panel:#16140f;--paper:#f1ece1;--red:#db4a3a;--mute:#a39b8b;--line:#2e2a24}
-*{box-sizing:border-box}
-body{margin:0;background:var(--ink);color:var(--paper);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75}
-::selection{background:var(--red);color:var(--paper)}
-a{color:var(--paper);text-underline-offset:.2em}
-.hero{position:relative;margin:0}
-.hero img{display:block;width:100%;height:clamp(18rem,56vw,38rem);object-fit:cover;object-position:50% 60%}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(12,11,9,0) 40%,rgba(12,11,9,.9) 90%,#0c0b09)}
-.hero figcaption{position:absolute;right:1rem;top:.75rem;z-index:1;font-size:.75rem;color:#e6dfd2;text-shadow:0 1px 3px #000}
-.intro{position:relative;z-index:1;max-width:40rem;margin:-7rem auto 0;padding:0 1.25rem}
-h1{font-size:2.5rem;line-height:1.25;margin:0 0 1rem;font-weight:900;text-wrap:balance}
-.dek{font-size:1.1875rem;margin:0 0 1.25rem}
-.fixed{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:.875rem 1.125rem;font-size:.9375rem;margin:0}
-.by{color:var(--mute);font-size:.875rem;margin:1rem 0 0}
-/* 捲動敘事 */
-.scrolly{position:relative;margin-top:4rem}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-#road{position:absolute;inset:0;width:100%;height:100%;display:block}
-#hud{position:absolute;left:50%;transform:translateX(-50%);top:1rem;font-size:.875rem;color:var(--mute);white-space:nowrap;transition:opacity .25s}
-#lost{position:absolute;right:2rem;bottom:8vh;text-align:right;opacity:0;transition:opacity .25s}
-#lost b{display:block;font-size:2.25rem;line-height:1.1;font-weight:900;color:var(--red);font-variant-numeric:tabular-nums}
-#lost span{font-size:.8125rem;color:var(--mute)}
-#quotes{position:absolute;inset:0;pointer-events:none}
-.qt{position:absolute;max-width:17rem;background:rgba(22,20,15,.92);border:1px solid var(--line);border-radius:.75rem;padding:.625rem .875rem;font-size:.9375rem;line-height:1.55;opacity:0;transform:translateY(.75rem);transition:opacity .4s cubic-bezier(.16,1,.3,1),transform .4s cubic-bezier(.16,1,.3,1)}
-.qt small{display:block;color:var(--mute);font-size:.75rem;margin-top:.25rem}
-.qt.on{opacity:1;transform:none}
-.steps{position:relative;z-index:2;margin-top:-100vh;margin-top:-100svh}
-.step{min-height:100vh;min-height:100svh;display:flex;align-items:flex-start;padding:12vh 1.25rem 0}
-.step:first-child{min-height:120vh}
-.step:last-child{min-height:170vh}
-.card{max-width:24rem;background:rgba(12,11,9,.9);border:1px solid var(--line);border-radius:.875rem;padding:1.125rem 1.25rem;font-size:1.0625rem}
-.card p{margin:.5rem 0}
-.card b{color:var(--paper)}
-.card .note{color:var(--mute);font-size:.875rem}
-.key{display:inline-block;width:1.1rem;height:.55rem;border-radius:2px;vertical-align:middle;margin:0 .25rem .1rem}
-.end{max-width:40rem;margin:0 auto;padding:6rem 1.25rem 4rem}
-.end h2{font-size:1.5rem;margin:0 0 .75rem}
-.btn{display:inline-block;margin-top:.75rem;background:#b8382a;color:var(--paper);border-radius:.75rem;padding:.75rem 1.25rem;font-weight:800;text-decoration:none}
-.btn:hover{filter:brightness(1.08)}
-a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-@media (max-width:40rem){
- h1{font-size:1.875rem}.dek{font-size:1.0625rem}
- .step{align-items:flex-end;padding:0 1rem 2.5rem}
- .card{max-width:none;font-size:1rem}
- .qt{max-width:13rem;font-size:.875rem}
- #lost{top:3rem;bottom:auto;right:1rem}#lost b{font-size:1.75rem}
+@font-face{font-family:"Story Sans";src:url(fonts/sans-700.woff2) format("woff2");font-weight:600 900;font-display:swap}
+@font-face{font-family:"Story Sans";src:url(fonts/sans-400.woff2) format("woff2");font-weight:300 500;font-display:swap}
+:root{
+ --ink:#0c0b09;--ink2:#14120e;--ink3:#1c1a16;--paper:#f1ece1;--paper2:#ddd6c8;--red:#db4a3a;--red-d:#b8382a;
+ --mute:#a39b8b;--mute-d:#7a7366;--line:#2c2823;
+ --serif:"Story Sans","Taipei Sans TC Beta","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+ --sans:var(--serif);
 }
-@media (prefers-reduced-motion:reduce){.qt{transition:none}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:1.0625rem;line-height:1.8}
+::selection{background:var(--red);color:var(--paper)}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:4px}
+
+/* 報頭 */
+.mast{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.875rem 1.5rem;font-size:.8125rem;color:var(--paper);text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.mast b{font-family:var(--serif);font-weight:700;font-size:1.0625rem;letter-spacing:.02em}
+.mast nav{display:flex;gap:.5rem}
+.pill{color:var(--paper);display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;border:1px solid rgba(241,236,225,.45);border-radius:999px;padding:.25rem .85rem;background:rgba(12,11,9,.4);text-shadow:none;transition:background .15s}
+.pill:hover{background:rgba(12,11,9,.7)}
+.pill.sub{background:var(--red-d);border-color:var(--red-d);font-weight:700}
+.pill.sub:hover{background:#a3301f}
+.pill svg{width:.875rem;height:.875rem;fill:currentColor}
+
+/* 開頭 */
+.hero{position:relative;margin:0}
+.hero img{display:block;width:100%;height:clamp(22rem,62vh,44rem);object-fit:cover;object-position:50% 62%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(12,11,9,.4),rgba(12,11,9,0) 22%,rgba(12,11,9,0) 42%,rgba(12,11,9,.92) 86%,var(--ink))}
+.hero figcaption{position:absolute;right:1.5rem;bottom:1rem;z-index:1;font-size:.75rem;color:var(--mute)}
+.intro{position:relative;z-index:2;max-width:46rem;margin:-9rem auto 0;padding:0 1.5rem}
+h1{font-family:var(--serif);font-weight:700;font-size:3.75rem;white-space:nowrap;line-height:1.25;letter-spacing:0;margin:0 0 1.25rem;text-wrap:balance}
+.dek{font-size:1.25rem;line-height:1.75;color:var(--paper2);margin:0 0 1.5rem;max-width:36em}
+.byline{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;font-size:.875rem;color:var(--mute);padding:1rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.byline b{color:var(--paper);font-weight:700}
+.fixed{margin:1.5rem 0 0;font-family:var(--serif);font-weight:700;font-size:1.0625rem;line-height:1.75}
+.fixed::before{content:"";display:block;width:2.5rem;height:2px;background:var(--red);margin-bottom:.75rem}
+
+/* 影片 */
+.video{max-width:46rem;margin:3rem auto 0;padding:0 1.5rem}
+.vframe{position:relative;aspect-ratio:16/9;border-radius:1rem;overflow:hidden;background:var(--ink3);border:1px solid var(--line)}
+.vframe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vplay{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:.5rem;width:100%;border:0;background:transparent;color:var(--paper);font:inherit;cursor:pointer}
+.vplay .ring{width:4.5rem;height:4.5rem;border-radius:50%;background:rgba(184,56,42,.95);display:grid;place-items:center;box-shadow:0 8px 24px -6px rgba(0,0,0,.6);transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.vplay:hover .ring{transform:scale(1.06)}
+.vplay .ring svg{width:1.75rem;height:1.75rem;fill:var(--paper);margin-left:.2rem}
+.vplay span{font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.vplay[disabled]{cursor:default}
+.vplay[disabled] .ring{background:rgba(28,26,22,.9);border:1px solid var(--line)}
+.vmeta{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:.75rem;font-size:.875rem;color:var(--mute)}
+
+/* 留言卡：社群留言的樣子，不放帳號與頭像 */
+.cm{background:var(--paper);color:var(--ink);border-radius:.875rem;padding:.875rem 1rem .75rem;box-shadow:0 10px 30px -12px rgba(0,0,0,.65),0 2px 6px rgba(0,0,0,.25);text-align:left}
+.cm-h{display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:#5f584d;margin-bottom:.375rem;line-height:1.3}
+.cm-av{flex:none;width:1.75rem;height:1.75rem;border-radius:50%;background:#d3cbbc;display:grid;place-items:center}
+.cm-av svg{width:1rem;height:1rem;fill:#9a9284}
+.cm-who{font-weight:700;color:#3b362f}
+.cm-pf{display:inline-flex;align-items:center;gap:.3rem}
+.cm-pf i{display:inline-block;width:.5rem;height:.5rem;border-radius:50%}
+.cm-t{font-size:1rem;line-height:1.6;margin:0}
+.cm-f{display:flex;align-items:center;gap:.375rem;margin-top:.5rem;font-size:.75rem;color:#5f584d;font-variant-numeric:tabular-nums}
+.cm-f svg{width:.875rem;height:.875rem;fill:var(--red-d)}
+
+/* 四個問題與答案 */
+.qs{max-width:66rem;margin:5.5rem auto 0;padding:0 1.5rem}
+.qs>h2,.end h2{font-family:var(--serif);font-weight:700;font-size:2.125rem;line-height:1.3;margin:0 0 .5rem}
+.qs>p{color:var(--paper2);max-width:40em;margin:0 0 2.5rem}
+.qa{display:grid;grid-template-columns:minmax(0,21rem) minmax(0,1fr);gap:1.25rem 3rem;padding:2.25rem 0;border-top:1px solid var(--line);align-items:start}
+.qa:last-child{border-bottom:1px solid var(--line)}
+.ans .lbl{display:block;font-size:.8125rem;color:var(--mute);margin-bottom:.25rem}
+.big{font-family:var(--serif);font-weight:700;font-size:4rem;line-height:1.05;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin:0}
+.big.slower{color:var(--red)}
+.big small{font-size:1.75rem;margin-left:.15em}
+.who{font-family:var(--serif);font-weight:700;font-size:1.25rem;line-height:1.5;margin:.25rem 0 .75rem}
+.ans p{margin:.5rem 0;color:var(--paper2);max-width:36em}
+.ans .sub2{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;font-size:.875rem;color:var(--mute);margin-top:.75rem;padding-top:.75rem;border-top:1px dashed var(--line)}
+.ans .sub2 b{color:var(--paper);font-variant-numeric:tabular-nums}
+.ans .go{display:inline-block;margin-top:.5rem;font-size:.875rem}
+.qs .cond{font-size:.8125rem;color:var(--mute);margin-top:1.25rem}
+
+/* 捲動敘事 */
+.scrolly{position:relative;margin-top:6rem}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 80% at 50% 66%,#1a1814 0%,var(--ink) 70%)}
+#road{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;left:50%;transform:translateX(-50%);top:1.25rem;display:flex;gap:.5rem;align-items:center;font-size:.8125rem;color:var(--paper2);background:rgba(20,18,14,.85);border:1px solid var(--line);border-radius:999px;padding:.3rem .9rem;white-space:nowrap}
+#hud i{width:.5rem;height:.5rem;border-radius:50%;background:var(--red);display:inline-block}
+#lost{position:absolute;right:2rem;bottom:9vh;text-align:right;opacity:0;transition:opacity .25s}
+#lost b{display:block;font-family:var(--serif);font-weight:700;font-size:3.25rem;line-height:1.05;color:var(--red);font-variant-numeric:tabular-nums}
+#lost span{font-size:.8125rem;color:var(--mute)}
+#wall{position:absolute;inset:0;pointer-events:none}
+#wall .cm{position:absolute;width:16rem;opacity:0;transform:translateY(1rem) scale(.98);transition:opacity .5s cubic-bezier(.16,1,.3,1),transform .5s cubic-bezier(.16,1,.3,1)}
+#wall .cm.on{opacity:1;transform:none}
+#wall .cm .cm-t{font-size:.9375rem}
+.steps{position:relative;z-index:2;margin-top:-100vh;margin-top:-100svh}
+.step{min-height:100vh;min-height:100svh;display:flex;align-items:flex-start;padding:11vh 1.5rem 0}
+.step:first-child{min-height:130vh}
+.step:last-child{min-height:170vh}
+.card{width:26rem;max-width:100%;background:rgba(14,13,10,.95);border:1px solid var(--line);border-radius:1rem;padding:1.375rem 1.5rem;box-shadow:0 20px 40px -20px rgba(0,0,0,.8)}
+.card h3{font-family:var(--serif);font-weight:700;font-size:1.5rem;line-height:1.35;margin:0 0 .75rem}
+.card .lbl{display:block;font-size:.8125rem;color:var(--mute);margin:0 0 .5rem}
+.card p{margin:.625rem 0}
+.card .note{color:var(--mute);font-size:.875rem;line-height:1.7}
+.card .cm{margin:0 0 1rem}
+.hl{color:var(--red);font-weight:700}
+.key{display:inline-block;width:1.1rem;height:.55rem;border-radius:2px;vertical-align:middle;margin:0 .2rem .12rem;background:var(--red)}
+.ghost{display:inline-block;width:1.1rem;height:.55rem;border-radius:2px;vertical-align:middle;margin:0 .2rem .12rem;border:1.5px dashed var(--paper)}
+
+.end{max-width:46rem;margin:0 auto;padding:6rem 1.5rem 3rem}
+.end p{color:var(--paper2)}
+.ctas{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;border-radius:999px;padding:.75rem 1.5rem;font-weight:800;text-decoration:none;transition:filter .15s,background .15s}
+.btn.pri{background:var(--red-d);color:var(--paper)}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.sec{border:1px solid #4a443b;color:var(--paper)}
+.btn.sec:hover{background:var(--ink3)}
+.btn svg{width:1rem;height:1rem;fill:currentColor}
+footer{max-width:46rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px solid var(--line);font-size:.8125rem;color:var(--mute);line-height:1.7}
+
+@media (max-width:48rem){
+ h1{font-size:1.875rem}.dek{font-size:1.0625rem}
+ .intro{margin-top:-6rem}
+ .qs>h2,.end h2{font-size:1.625rem}
+ .qa{grid-template-columns:1fr;gap:1rem;padding:1.75rem 0}
+ .big{font-size:3.25rem}.who{font-size:1.125rem}
+ .step{align-items:flex-end;padding:0 1rem 2rem}
+ .card{width:100%;padding:1.125rem 1.25rem}
+ .card h3{font-size:1.25rem}
+ #wall .cm{width:12.5rem;padding:.625rem .75rem}
+ #wall .cm .cm-t{font-size:.8125rem}
+ #lost{top:4rem;bottom:auto;right:1rem}#lost b{font-size:2.25rem}
+ .mast{padding:.75rem 1rem}
+ .hero figcaption{bottom:auto;top:3.25rem;right:1rem}.mast .gh{display:none}
+}
+@media (prefers-reduced-motion:reduce){#wall .cm,.vplay .ring{transition:none}}
 </style>
 </head>
 <body>
+<header class="mast"><b>fOx Hsiao</b><nav>
+ <a class="pill gh" href="https://github.com/pirrer/freeway-lane-lab">實驗開源在 GitHub</a>
+ <a class="pill sub" href="https://www.youtube.com/@foxh?sub_confirmation=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>訂閱頻道</a>
+</nav></header>
 <figure class="hero"><img src="img/hero-1600.jpg" srcset="img/hero-800.jpg 800w, img/hero-1600.jpg 1600w" sizes="100vw" width="1600" height="733" alt="駕駛視角：前方一台紅色轎車開在國道最內側車道"><figcaption>電腦 3D 示意畫面</figcaption></figure>
-<header class="intro">
- <h1>國道內線開 110 不讓，<br>誰變慢了？</h1>
- <p class="dek">大家為這件事吵了好幾年。我們不吵，用國道一號的真實資料做了一條電腦裡的路，讓同一批車在不同規則下各開一次，看誰真的變慢。</p>
+
+<div class="intro">
+ <h1>內線開 110，誰變慢了？</h1>
+ <p class="dek">上一支影片底下，兩千多則留言在吵同一件事。我們把大家問得最多的四個問題挑出來，用國道一號的真實資料做了一個電腦實驗，一題一題回答。</p>
+ <div class="byline"><span>文、實驗：<b>fOx Hsiao</b></span><span>2026 年 12 月</span><span>可互動・約 6 分鐘</span></div>
  <p class="fixed">這次實驗由 Claude 和 OpenAI 最新的模型建置並互相檢核，資料完全開源，歡迎下載驗證並延伸使用</p>
- <p class="by">fOx Hsiao｜往下捲動開始</p>
-</header>
+</div>
+
+<section class="video" aria-label="影片版">
+ <!-- 影片上架後，把 YouTube 影片編號填進 data-yt -->
+ <div class="vframe" id="vframe" data-yt="">
+  <img src="img/hero-800.jpg" alt="" loading="lazy">
+  <button class="vplay" id="vplay" type="button"><span class="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span id="vlabel">看影片版</span></button>
+ </div>
+ <div class="vmeta"><span id="vnote">不想讀字的話，影片版用 12 分鐘講完整個實驗。</span><a class="pill sub" href="https://www.youtube.com/@foxh?sub_confirmation=1">訂閱 fOx Hsiao 頻道</a></div>
+</section>
+
+<section class="qs" aria-labelledby="qsh">
+ <h2 id="qsh">四個問題，實驗怎麼回答</h2>
+ <p>問題都來自上一支影片在 YouTube、Instagram、Facebook 的留言，我們只引用內容，不列帳號。答案先講結論，下面再一段一段帶你看實驗怎麼跑。</p>
+ <div id="qlist"></div>
+ <p class="cond">以上數字：國道一號台中段（速限 110）、車少時段（每小時 1,800 台），同一批車各跑一次「現在的做法」和「新情況」，換 20 批不同的車取平均。開這 10 公里大約要 5 分半。</p>
+</section>
 
 <section class="scrolly">
  <div class="stage">
   <canvas id="road" aria-label="模擬國道車流的俯瞰動畫"></canvas>
-  <div id="quotes" aria-hidden="true"></div>
-  <div id="hud">準備路上的車…</div>
+  <div id="wall" aria-hidden="true"></div>
+  <div id="hud"><i></i><span id="hudT">準備路上的車…</span></div>
   <div id="lost" aria-live="polite"><b id="lostN">+0.0 秒</b><span>這台車已經多花的時間</span></div>
  </div>
  <div class="steps">
   <div class="step" data-step="0"><div class="card">
-   <p>上一支影片底下，有<b>兩千多則留言</b>在吵同一件事：內線開到 110，到底要不要讓？</p>
-   <p class="note">留言摘自 YouTube、Instagram、Facebook，不列帳號。</p>
+   <h3>兩千多則留言，吵同一件事</h3>
+   <p>內線開到 110，到底要不要讓？有人說龜車才是問題，有人說後面有車就該讓，也有人說全部都讓、外側會塞爆。</p>
+   <p>每一方都有道理，但都只是感覺。我們想知道：<b>實際開起來，誰真的變慢了？</b></p>
   </div></div>
   <div class="step" data-step="1"><div class="card">
-   <p>所以我們做了一條路。</p>
+   <span class="lbl">我們怎麼回答</span>
+   <h3>先做一條跟真的一樣的路</h3>
    <p>這是國道一號<b>台中段</b>，速限 110，三個車道，最上面是內線。路上有多少車、每台車想開多快，都照高公局偵測器和 ETC 量到的真實資料。</p>
-   <p>你會看到，大家想開的速度差很多：有人想開 120 多，有人只想開 90 多。</p>
+   <p>大家想開的速度差很多：有人想開 120 多，有人只想開 90 多。</p>
    <p class="note">畫面跟著車流一起往前移，比旁邊快的車會往右跑，比較慢的會往左退。</p>
   </div></div>
-  <div class="step" data-step="2"><div class="card">
-   <p>現在，讓內線出現幾台<b class="red" style="color:var(--red)">開不到速限、又待著不走</b>的車<span class="key" style="background:var(--red)"></span>。</p>
-   <p>跟著這台<b>想開 <span id="tWish">125</span></b> 的車。虛線框是<b>同一台車</b>：在沒有龜車的那次模擬裡，牠這時候會開到的位置。</p>
+  <div class="step" data-step="2" id="ch-1"><div class="card">
+   <span class="lbl">問題一</span>
+   <div data-cm="q1"></div>
+   <h3>內線龜車，到底拖慢了誰？</h3>
+   <p>讓內線出現幾台<span class="hl">開不到速限、又待著不走</span>的車<span class="key"></span>。</p>
+   <p>跟著這台<b>想開 <span id="tWish">125</span></b> 的車。虛線框<span class="ghost"></span>是<b>同一台車</b>：在沒有龜車的那次模擬裡，牠這時候會開到的位置。</p>
    <p>兩台之間拉開的距離，就是牠被拖慢的時間。</p>
   </div></div>
  </div>
@@ -93,9 +208,17 @@ a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 
 <section class="end">
  <h2>原型到這裡為止</h2>
- <p>接下來會是：把「110 例外」拿掉會怎樣、四種人各自變快還是變慢、交通部錯了嗎。最後再把實驗交給你自己玩。</p>
- <a class="btn" href="index.html">先去玩實驗</a>
+ <p>接下來會一段一段帶你看另外三題：規定超完車一律回中線、外側會不會塞爆、後面有車就讓。最後把整個實驗交給你自己玩。</p>
+ <div class="ctas">
+  <a class="btn pri" href="index.html">自己玩實驗</a>
+  <a class="btn sec" href="https://www.youtube.com/@foxh?sub_confirmation=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>訂閱 fOx Hsiao 頻道</a>
+ </div>
 </section>
+<footer>
+ 資料：交通部高速公路局交通資料庫（VD 偵測器、ETC 旅次 M06A），國一北上台中段，2026 年 3 月。資料不代表高公局對本實驗結論的推薦或核准。字體：台北黑體 Taipei Sans TC Beta（SIL Open Font License 1.1）。<br>
+ 程式與資料：<a href="https://github.com/pirrer/freeway-lane-lab">github.com/pirrer/freeway-lane-lab</a>
+</footer>
+<script src="story-ui.js"></script>
 <script src="sim.js"></script>
 <script src="story.js"></script>
 </body>
