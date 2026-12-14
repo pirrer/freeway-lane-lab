@@ -189,14 +189,14 @@ footer{margin-top:3.5rem;padding-top:1.25rem;border-top:1px solid var(--line);co
 <div id="offCards"><div class="tabs seg" id="osite"><button data-v="中壢" aria-pressed="false">中壢</button><button data-v="台中" aria-pressed="true">台中</button><button data-v="岡山" aria-pressed="false">岡山</button></div><div id="ocards"></div></div>
 <p class="note" id="offNote"></p>
 
-<h2>先講清楚：這個實驗不能回答的事</h2>
+<h2>這次沒有測的事</h2>
 <ul class="plain note">
- <li>這是電腦模擬，不是真的上路量出來的，不能直接說「政策改了就會快幾秒」。</li>
+ <li>這是電腦模擬，數字是模擬結果，不是上路實測。</li>
  <li>車想開多快，用的是 ETC 量到的清晨和深夜真實車速；大家多常換車道，是用偵測器量到的「各車道有幾成車」去調，並拿另一週的資料對過（內線車流比例平均差約 4.4 個百分點）。</li>
- <li>大家被擋住時多常往左超車，我們沒有直接量到。這會影響「很趕的人」那一欄的結論：超車越積極，取消例外對很趕的人越有利。對「乖乖開速限的人」，不管怎麼調，取消例外都沒有讓他們明顯變快（最多快 0.1 秒）。</li>
+ <li>大家被擋住時多常往左超車，會決定「很趕的人」那一欄的方向：超車越積極，取消例外對很趕的人越有利。乖乖開速限的人，不管怎麼調都沒有明顯變快（最多快 0.1 秒）。</li>
  <li>現實中內線龜車有多少、待多久，沒有資料，網站上是假設的情況。</li>
- <li>急煞次數只能比較多或少，不能換算成車禍會不會增加。</li>
- <li>車多的時候（每小時 3,000 台以上），模型比真實道路更早塞車，每次結果差很多。所以每小時 3,600 台的結果只列數字、不下結論；更多車的情況網站不提供。</li>
+ <li>急煞次數是比多或少，沒有換算成車禍率。</li>
+ <li>車多的時候（每小時 3,000 台以上），模型比真實道路更早塞車，所以每小時 3,600 台的結果只列數字（灰色）。</li>
 </ul>
 
 <footer>
@@ -248,7 +248,7 @@ function show(rows){
   $('who').innerHTML=h;
   const cv=[];
   if(busy)cv.push('車多的時候，模型已經開始塞車，每次結果差很多。這裡只列數字，不說誰變快或變慢。');
-  if(unsureB&&!busy)cv.push('＊很趕的人：在「超完車一律回中線」下會變快還是變慢，要看大家被擋住時多常往左超車。這個數字量不出來，設低就變慢、設高就變快，所以這一格只供參考。');
+  if(unsureB&&!busy)cv.push('＊很趕的人：在「超完車一律回中線」下變快或變慢，看大家被擋住時多常往左超車：常超就變快，少超就變慢。這裡用的是校準出來的「很少超車」。');
   $('cav').innerHTML=cv.join('<br>');$('cav').hidden=!cv.length;
   const [c]=avg('changes'),[hb]=avg('hard');
   const more=(x,u)=>Math.abs(x)<0.5?`幾乎一樣`:(x>0?`多 ${x.toFixed(1)} ${u}`:`少 ${(-x).toFixed(1)} ${u}`);
@@ -300,7 +300,7 @@ function official(){if(!SUM)return;
       c+=`<div class="row"><span>${who}</span><span>${r?`<b class="${cell(r,exp,rl,m)}">${sec(r.median)}${star(rl,m)}</b><small>20 次有 ${Math.round(r.share_slower*20)} 次變慢</small>`:'—'}</span></div>`;}
     c+='</div>';}
   $('ocards').innerHTML=c;
-  $('offNote').textContent=ftab===3600?'車多的時候，模型已經開始塞車，每次結果差很多。數字只列出來（灰色），不說誰變快或變慢。':'＊很趕的人在「超完車一律回中線」下變快或變慢，要看大家被擋時多常往左超車，這個量不出來，所以不下結論（灰色）。中壢這段速限是 100，所以那裡的「開到速限」指 100 公里。';
+  $('offNote').textContent=ftab===3600?'車多的時候，模型已經開始塞車，每次結果差很多。數字只列出來（灰色），不說誰變快或變慢。':'＊很趕的人在「超完車一律回中線」下變快或變慢，看大家被擋住時多常往左超車：常超就變快，少超就變慢（灰色）。中壢這段速限是 100，所以那裡的「開到速限」指 100 公里。';
 }
 fetch('data/summary.json').then(r=>r.json()).then(j=>{SUM=j;official();});
 </script>

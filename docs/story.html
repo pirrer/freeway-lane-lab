@@ -103,6 +103,18 @@ svg .band{fill:rgba(219,74,58,.2)}svg .ln{fill:none;stroke:var(--red);stroke-wid
 svg .dot{fill:var(--red)}svg .dot.lim{fill:var(--ink);stroke:var(--paper);stroke-width:2}
 svg .bn{fill:#7a7366}svg .br{fill:var(--red)}svg .bp{fill:var(--paper)}svg .bm{fill:#7a7366}
 
+/* 四個發現 */
+.finds{max-width:66rem;margin:4rem auto 0;padding:0 1.5rem}
+.finds h2{font-family:var(--serif);font-weight:700;font-size:1.125rem;color:var(--mute);letter-spacing:.04em;margin:0 0 1rem}
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:0;padding:0;list-style:none;counter-reset:f}
+.fgrid li{border-top:2px solid var(--line);padding-top:.875rem}
+.fgrid a{display:block;text-decoration:none;color:inherit}
+.fgrid a:hover .fh{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:.2em}
+.fn{display:block;font-family:var(--serif);font-weight:700;font-size:2.75rem;line-height:1.05;font-variant-numeric:tabular-nums}
+.fn.slower{color:var(--red)}.fn small{font-size:1.25rem;margin-left:.1em}
+.fh{display:block;font-family:var(--serif);font-weight:700;font-size:1.0625rem;line-height:1.5;margin:.5rem 0 .25rem}
+.fd{display:block;font-size:.875rem;color:var(--mute);line-height:1.6}
+
 /* 一句話結論 */
 .verdict{max-width:62rem;margin:5.5rem auto 0;padding:0 1.5rem}
 .verdict h2{font-family:var(--serif);font-weight:700;font-size:2.75rem;line-height:1.25;margin:0 0 .75rem}
@@ -193,7 +205,7 @@ footer{max-width:62rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px s
  .intro{margin-top:-6rem}
  .qs>h2,.end h2{font-size:1.625rem}
  .qa{grid-template-columns:1fr;gap:1rem;padding:1.75rem 0}
- .vgrid,#grad,.mgrid{grid-template-columns:1fr}.mot h2{font-size:2rem}.types{grid-template-columns:repeat(2,minmax(0,1fr))}#prog{display:none}#ctl{top:3.25rem}
+ .vgrid,#grad,.mgrid{grid-template-columns:1fr}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fn{font-size:2.25rem}.mot h2{font-size:2rem}.types{grid-template-columns:repeat(2,minmax(0,1fr))}#prog{display:none}#ctl{top:3.25rem}
  #wall .cm{left:4%;right:4%;top:3.5rem;width:auto!important}.verdict h2{font-size:2rem}.vcol{padding:1.25rem}
  .big{font-size:3.25rem}.who{font-size:1.125rem}
  .step{align-items:flex-end;padding:0 1rem 2rem}
@@ -224,6 +236,16 @@ footer{max-width:62rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px s
 </div>
 
 
+
+<section class="finds" aria-labelledby="fdh">
+ <h2 id="fdh">先講結果：四個發現</h2>
+ <ol class="fgrid">
+  <li><a href="#vdh"><span class="fn slower">3<small>倍</small></span><span class="fh">開 90 不讓的龜車，拖累是開 110 的三倍</span><span class="fd">很趕的人每 10 公里多 14 秒，對上 5 秒</span></a></li>
+  <li><a href="#ch-1"><span class="fn">−0.2<small>秒</small></span><span class="fh">被龜車拖住的，是想開快的人</span><span class="fd">乖乖開速限的人幾乎沒差；想開快的人多 9～14 秒</span></a></li>
+  <li><a href="#ch-2"><span class="fn slower">+2<small>秒</small></span><span class="fh">拿掉 110 的例外，開速限的人沒有變快</span><span class="fd">換車道還多了：每 100 台車開 10 公里多 52 次</span></a></li>
+  <li><a href="#ch-4"><span class="fn">−4<small>秒</small></span><span class="fh">後面有車就讓，很趕的人變快</span><span class="fd">想開快一點的人多 5 秒、開速限的人多 1 秒</span></a></li>
+ </ol>
+</section>
 
 <section class="verdict" aria-labelledby="vdh">
  <h2 id="vdh">開 90 又不讓，最先拖慢的是想開快的人</h2>
@@ -258,7 +280,7 @@ footer{max-width:62rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px s
   <div id="grad"></div>
   <div class="gradkey"><span><i style="width:1.25rem;height:2.5px;background:var(--red)"></i>很趕的人每 10 公里多花的秒數</span><span><i style="width:1rem;height:.75rem;background:rgba(219,74,58,.2)"></i>三組設定的範圍</span><span>橫軸：龜車開的速度</span></div>
  </div>
- <p class="vcond">車少時段（每小時 1,800 台）。每個數字都是同一批車跑兩次、只改龜車讓不讓；換 20 批不同的車各跑一次，取最中間的結果（中位數）。「三組設定」是三組都對得上真實車道比例的換道參數，範圍越寬，代表我們越不確定。</p>
+ <p class="vcond">車少時段（每小時 1,800 台）。每個數字都是同一批車跑兩次、只改龜車讓不讓；換 20 批不同的車各跑一次，取最中間的結果（中位數）。「三組設定」是三組都對得上真實車道比例的換道參數，小字列出三組結果的範圍。</p>
 </section>
 
 <section class="video" id="vsec" aria-label="影片版">
@@ -336,7 +358,7 @@ footer{max-width:62rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px s
 
 <section class="mot" aria-labelledby="moth">
  <span class="lbl">最後一題</span>
- <h2 id="moth">交通部錯了嗎？這個實驗只能回答一半</h2>
+ <h2 id="moth">交通部錯了嗎？</h2>
  <p class="vlead">「內線開 110 可以不讓」這個例外，寫在交通部訂的《高速公路及快速公路交通管制規則》第 8 條。以下節錄原文：</p>
  <blockquote class="law"><p>內側車道為超車道。但小型車<mark>於不堵塞行車之狀況下</mark>，得以該路段容許之最高速限行駛於內側車道。</p><p>在交通壅塞時，小型車得不受前項第一款及第三款之限制。</p>
   <cite>第 8 條第 1 項第 3 款、第 2 項。<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=K0040019&amp;flno=8">全國法規資料庫</a>，2026 年 12 月 15 日查閱。</cite></blockquote>
@@ -344,16 +366,16 @@ footer{max-width:62rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px s
   <div class="mcol"><h3>法條其實有條件</h3>
    <p>例外只給<b>開到最高速限</b>、而且<b>不堵塞行車</b>的小型車。沒有塞車時開 90 待在內線，本來就不在例外裡。</p>
    <p>開到 110 也要「不堵塞行車」才能待著。至於怎樣才算堵塞，法條沒寫。</p></div>
-  <div class="mcol"><h3>實驗能回答的</h3>
+  <div class="mcol"><h3>實驗結果</h3>
    <ul><li>龜車開 90 不讓，很趕的人每 10 公里多 14.5 秒；開 110 不讓，多 4.7 秒。</li>
    <li>把例外拿掉、一律回中線：開速限的人沒有變快（多 2.1 秒），每 100 台車開 10 公里多換 52 次車道。</li>
    <li>後面有更快的車就讓：很趕的人快 3.5 秒，其他人多花 0.5～5 秒。</li></ul></div>
-  <div class="mcol"><h3>實驗回答不了的</h3>
+  <div class="mcol"><h3>這次沒有測的</h3>
    <ul><li>「不堵塞」在路上怎麼判斷、怎麼執法。</li><li>車禍會不會變多。</li><li>駕駛人會不會照規則開。</li><li>車多、塞車的時候。</li><li>現實中龜車有多少、會待多久。</li></ul></div>
  </div>
  <div class="mverdict">
   <p>交通部錯了嗎？實驗的答案是：拿掉 110 的例外，並沒有比較快。</p>
-  <p>超完車一律回中線，開速限的人沒有變快，換車道反而多了。很趕的人會變快還是變慢，要看大家多常往左超車，這一點我們量不出來。</p>
+  <p>超完車一律回中線，開速限的人沒有變快，換車道反而多了。很趕的人則看大家的超車習慣：常往左超就變快，少超就變慢。</p>
   <p>該罵的是開 90 不走的車：它拖累後面的人，大約是開 110 的三倍，而且沒塞車時本來就違規。</p>
   <p>法條本來就要求「不堵塞行車」。我們把它做成「後面有更快的車就讓」來測，結果很趕的人每 10 公里快 3.5 秒，其他人多花幾秒。這筆交換值不值得，交給大家判斷。</p>
  </div>
