@@ -89,6 +89,19 @@ h1{font-family:var(--serif);font-weight:700;font-size:3.75rem;white-space:nowrap
 .ans .go{display:inline-block;margin-top:.5rem;font-size:.875rem}
 .qs .cond{font-size:.8125rem;color:var(--mute);margin-top:1.25rem}
 
+/* 一句話結論 */
+.verdict{max-width:62rem;margin:5.5rem auto 0;padding:0 1.5rem}
+.verdict h2{font-family:var(--serif);font-weight:700;font-size:2.75rem;line-height:1.25;margin:0 0 .75rem}
+.vlead{font-size:1.125rem;color:var(--paper2);max-width:38em;margin:0 0 2rem}
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.vcol{background:var(--ink2);border:1px solid var(--line);border-radius:1rem;padding:1.5rem 1.75rem}
+.vcol p{margin:.5rem 0;color:var(--paper2)}
+.vtag{display:inline-block;font-size:.875rem;font-weight:700;border:1px solid #4a443b;border-radius:999px;padding:.15rem .75rem;margin-bottom:.75rem}
+.vtag.hot{border-color:var(--red);color:#f0a79c}
+.vq{font-size:1rem}
+.vcol .big{margin:.75rem 0 0}
+.vcond{font-size:.8125rem;color:var(--mute);margin-top:1rem}
+
 /* 捲動敘事 */
 .scrolly{position:relative;margin-top:6rem}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 80% at 50% 66%,#1a1814 0%,var(--ink) 70%)}
@@ -132,6 +145,7 @@ footer{max-width:46rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px s
  .intro{margin-top:-6rem}
  .qs>h2,.end h2{font-size:1.625rem}
  .qa{grid-template-columns:1fr;gap:1rem;padding:1.75rem 0}
+ .vgrid{grid-template-columns:1fr}.verdict h2{font-size:2rem}.vcol{padding:1.25rem}
  .big{font-size:3.25rem}.who{font-size:1.125rem}
  .step{align-items:flex-end;padding:0 1rem 2rem}
  .card{width:100%;padding:1.125rem 1.25rem}
@@ -168,8 +182,30 @@ footer{max-width:46rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px s
  <div class="vmeta"><span id="vnote">不想讀字的話，影片版用 12 分鐘講完整個實驗。</span><a class="pill sub" href="https://www.youtube.com/@foxh?sub_confirmation=1">訂閱 fOx Hsiao 頻道</a></div>
 </section>
 
+<section class="verdict" aria-labelledby="vdh">
+ <h2 id="vdh">大家吵錯車了</h2>
+ <p class="vlead">留言裡罵的「龜車」，多半開 90 公里左右。可是大家吵的，是「開到 110 能不能待在內線」。我們把這兩種車分開來算：</p>
+ <div class="vgrid">
+  <div class="vcol">
+   <span class="vtag">開到 110、待在內線</span>
+   <p class="vq">把這條例外拿掉，大家會變快嗎？</p>
+   <p class="big slower">+3<small>秒</small></p>
+   <p class="who">開速限的人反而變慢</p>
+   <p>換車道還多了 64 次（每 100 台車開 10 公里）。拿掉例外，沒有人因此變快。</p>
+  </div>
+  <div class="vcol">
+   <span class="vtag hot">開 90 多、待在內線不走</span>
+   <p class="vq">這種車拖慢了誰？</p>
+   <p class="big slower">+14<small>秒</small></p>
+   <p class="who">很趕的人，每 10 公里多花的時間</p>
+   <p>而且這種車本來就違規：法條只讓「以該路段最高速限行駛」的小型車留在內線，開 90 多不在例外裡。</p>
+  </div>
+ </div>
+ <p class="vcond">國道一號台中段、車少時段（每小時 1,800 台），同一批車比較，20 批平均。</p>
+</section>
+
 <section class="qs" aria-labelledby="qsh">
- <h2 id="qsh">四個問題，實驗怎麼回答</h2>
+ <h2 id="qsh">四則留言，實驗怎麼回答</h2>
  <p>問題都來自上一支影片在 YouTube、Instagram、Facebook 的留言，我們只引用內容，不列帳號。答案先講結論，下面再一段一段帶你看實驗怎麼跑。</p>
  <div id="qlist"></div>
  <p class="cond">以上數字：國道一號台中段（速限 110）、車少時段（每小時 1,800 台），同一批車各跑一次「現在的做法」和「新情況」，換 20 批不同的車取平均。開這 10 公里大約要 5 分半。</p>
@@ -199,7 +235,7 @@ footer{max-width:46rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px s
    <span class="lbl">問題一</span>
    <div data-cm="q1"></div>
    <h3>內線龜車，到底拖慢了誰？</h3>
-   <p>讓內線出現幾台<span class="hl">開不到速限、又待著不走</span>的車<span class="key"></span>。</p>
+   <p>讓內線出現幾台<span class="hl">開 90 公里左右、又待著不走</span>的車<span class="key"></span>。</p>
    <p>跟著這台<b>想開 <span id="tWish">125</span></b> 的車。虛線框<span class="ghost"></span>是<b>同一台車</b>：在沒有龜車的那次模擬裡，牠這時候會開到的位置。</p>
    <p>兩台之間拉開的距離，就是牠被拖慢的時間。</p>
   </div></div>
