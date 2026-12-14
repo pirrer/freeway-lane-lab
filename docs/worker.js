@@ -1,17 +1,17 @@
-// 在背景跑實驗：對照組（現行做法：開到速限可留內線、沒有指定慢車）與你的設定，同一批車配對比較。
+// 在背景跑實驗，同一批車配對比較。
+// 沒有龜車時：對照＝現行做法（規則 A），另一次＝你選的規則。有龜車時：兩次都用你選的規則，對照的龜車會照規則回中線，另一次的龜車待在內線不走。
 importScripts('sim.js');
 
 const GROUPS = { slow10: (w, L) => w <= L - 10, atLimit: (w, L) => w > L - 10 && w <= L + 1e-6, over10: (w, L) => w > L + 1e-6 && w <= L + 10, overMore: (w, L) => w > L + 10 };
 
 onmessage = (ev) => {
-  const { S, site, flow, rule, slowOn, slowShare, hold, capMode, realistic, seeds } = ev.data;
-  const opt = { tau: realistic ? 0.5 : 0, lcdur: realistic ? 3 : 0, pleft: S[site].lane.pleft, pright: S[site].lane.pright };
+  const { S, site, flow, rule, slowOn, slowShare, hold, offset, realistic, seeds } = ev.data;
+  const opt = { tau: realistic ? 0.5 : 0, lcdur: realistic ? 3 : 0, pleft: S[site].lane.pleft, pright: S[site].lane.pright, v3: 1 };
   const rate = S[site].lane.rate, limit = S[site].limit;
-  const cap = capMode === 'near' ? limit - 5 : 95;
   const rows = [];
   let frames = null;
   for (let s = 0; s < seeds; s++) {
-    const made = makeCars(S, site, flow, s, slowOn ? slowShare : 0.2, cap);
+    const made = makeCars(S, site, flow, s, slowOn ? slowShare : 0, offset);
     const N = made.cars.arr.length;
     const none = new Uint8Array(N);
     const stick = new Uint8Array(N); if (slowOn) for (const i of made.locked) stick[i] = 1;
@@ -29,7 +29,7 @@ onmessage = (ev) => {
       }
       out.push(snap);
     };
-    const a = sim(made.cars, 0, rate, none, 180, rec ? recorder(rec.base) : null, opt);
+    const a = sim(made.cars, slowOn ? rule : 0, rate, none, 180, rec ? recorder(rec.base) : null, opt);
     const b = sim(made.cars, rule, rate, stick, hold, rec ? recorder(rec.alt) : null, opt);
     if (rec) frames = rec;
     const out = { seed: s };

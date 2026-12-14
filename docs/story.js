@@ -1,10 +1,10 @@
-// 捲動敘事頁：在瀏覽器裡用 sim.js 跑同一批車兩次（沒有龜車／有內線龜車），把每台車每 0.5 秒的位置記下來播放。
+// 捲動敘事頁：在瀏覽器裡用 sim.js 跑同一批車兩次（龜車會讓／龜車開 90 待在內線不走，規則都是「後面有車就讓」），把每台車每 0.5 秒的位置記下來播放。
 // 畫面上的每一台車都是模擬結果，不是手擺的。
 (async function () {
   const SITE = '台中', FLOW = 1800, DT = 0.5, REC0 = 300, REC1 = 1500, NS = Math.round((REC1 - REC0) / DT);
   const S = await fetch('data/sites.json').then(r => r.json());
   const P = S[SITE], LIM = P.limit;
-  const opt = { tau: 0.5, lcdur: 3, pleft: P.lane.pleft, pright: P.lane.pright };
+  const opt = { tau: 0.5, lcdur: 3, pleft: P.lane.pleft, pright: P.lane.pright, v3: 1 };
   const hud = document.getElementById('hudT');
 
   function recorder(N, X, L) {
@@ -21,10 +21,10 @@
   // 從幾批車裡挑一台「想超速、被龜車拖最久」的車來跟拍
   let best = null;
   for (let seed = 0; seed < 3; seed++) {
-    const made = makeCars(S, SITE, FLOW, seed, 0.2, 95), N = made.cars.arr.length;
+    const made = makeCars(S, SITE, FLOW, seed, 0.09, -20), N = made.cars.arr.length;
     const none = new Uint8Array(N), stick = new Uint8Array(N); for (const i of made.locked) stick[i] = 1;
-    const A = sim(made.cars, 0, P.lane.rate, none, 180, null, opt);
-    const B = sim(made.cars, 0, P.lane.rate, stick, 180, null, opt);
+    const A = sim(made.cars, 2, P.lane.rate, none, 180, null, opt);
+    const B = sim(made.cars, 2, P.lane.rate, stick, 180, null, opt);
     for (let i = 0; i < N; i++) {
       const w = made.cars.wish[i] * 3.6;
       if (!made.measured[i] || stick[i] || made.cars.typ[i] || w < LIM + 12 || w > LIM + 22) continue;
@@ -37,7 +37,7 @@
   const run = {};
   for (const [k, st] of [['base', new Uint8Array(N)], ['slow', stick]]) {
     const X = new Float32Array(NS * N).fill(NaN), L = new Uint8Array(NS * N);
-    const r = sim(cars, 0, P.lane.rate, st, 180, recorder(N, X, L), opt);
+    const r = sim(cars, 2, P.lane.rate, st, 180, recorder(N, X, L), opt);
     run[k] = { X, L, entry: r.entry, end: r.end };
   }
   const tgtWish = Math.round(cars.wish[tgt] * 3.6);

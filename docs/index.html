@@ -104,8 +104,8 @@ footer{margin-top:3.5rem;padding-top:1.25rem;border-top:1px solid var(--line);co
 <h2>你想知道哪一個？</h2>
 <div class="q" id="q" role="group" aria-label="選一個問題">
  <button data-p="noexc" aria-pressed="true"><span class="t">規定超完車一律回中線，大家會比較快嗎？</span><span class="d">把「開到速限可以待內線」這條例外拿掉</span></button>
- <button data-p="slow" aria-pressed="false"><span class="t">內線有龜車不走，誰被拖慢？</span><span class="d">一部分開不到速限的車，待在內線 3 分鐘</span></button>
- <button data-p="near" aria-pressed="false"><span class="t">龜車自以為開到速限，其實差 5 公里呢？</span><span class="d">龜車開到「速限減 5」，例如 110 的路開 105</span></button>
+ <button data-p="slow" aria-pressed="false"><span class="t">內線龜車開 90 不走，誰被拖慢？</span><span class="d">一部分車開 90 公里左右，待在內線 3 分鐘不讓</span></button>
+ <button data-p="near" aria-pressed="false"><span class="t">龜車開到 110 也不讓呢？</span><span class="d">同樣待在內線 3 分鐘，但開到速限</span></button>
  <button data-p="yield" aria-pressed="false"><span class="t">改成「後面有車就讓」，會怎樣？</span><span class="d">開到速限可以待內線，但後面有更快的車就回中線</span></button>
 </div>
 
@@ -125,10 +125,10 @@ footer{margin-top:3.5rem;padding-top:1.25rem;border-top:1px solid var(--line);co
    <div class="seg" id="slow"><button data-v="0" aria-pressed="true">沒有</button><button data-v="1" aria-pressed="false">有</button></div>
   </div>
   <div class="f"><span>龜車開多快</span>
-   <div class="seg" id="cap"><button data-v="95" aria-pressed="true">95 公里以下</button><button data-v="near" aria-pressed="false">自以為開到速限（速限減 5）</button></div>
+   <div class="seg" id="off"><button data-v="-20" aria-pressed="true">90</button><button data-v="-15" aria-pressed="false">95</button><button data-v="-10" aria-pressed="false">100</button><button data-v="-5" aria-pressed="false">105</button><button data-v="0" aria-pressed="false">110（速限）</button></div>
   </div>
-  <label class="f"><span>從內線上來的小客車，有幾成是龜車：<span class="v" id="shareV">2 成</span></span>
-   <input type="range" id="share" min="5" max="30" step="5" value="20">
+  <label class="f"><span>龜車有多少（佔路上小客車）：<span class="v" id="shareV">9%</span></span>
+   <input type="range" id="share" min="3" max="15" step="3" value="9">
   </label>
   <label class="f"><span>龜車在內線待多久：<span class="v" id="holdV">3 分鐘</span></span>
    <input type="range" id="hold" min="30" max="300" step="30" value="180">
@@ -141,7 +141,7 @@ footer{margin-top:3.5rem;padding-top:1.25rem;border-top:1px solid var(--line);co
 
 <p class="summary" id="sum"></p>
 <button id="run">開始實驗</button>
-<p class="note" id="status" aria-live="polite">電腦會換 10 批不同的車各跑一次，結果取平均。</p>
+<p class="note" id="status" aria-live="polite">電腦會換 10 批不同的車各跑一次，結果取中位數（中間那一批）。</p>
 
 <section class="result" id="res" hidden aria-live="polite">
  <h3 id="resTitle">跟現在的做法比，開 10 公里多花幾秒</h3>
@@ -150,7 +150,7 @@ footer{margin-top:3.5rem;padding-top:1.25rem;border-top:1px solid var(--line);co
  <p class="extra" id="ex1"></p>
  <p class="extra" id="ex2"></p>
  <div class="road">
-  <div class="lab"><span>現在的做法</span><span id="clock"></span></div>
+  <div class="lab"><span id="labA">現在的做法</span><span id="clock"></span></div>
   <canvas id="roadA" aria-label="現在的做法的車流動畫"></canvas>
   <div class="lab"><span>你選的情況</span><span>畫面是第 0.5～3.5 公里，快轉 20 倍</span></div>
   <canvas id="roadB" aria-label="你選的情況的車流動畫"></canvas>
@@ -159,7 +159,7 @@ footer{margin-top:3.5rem;padding-top:1.25rem;border-top:1px solid var(--line);co
 </section>
 
 <h2>我們正式跑了 20 次的結果</h2>
-<p class="note">網站上的實驗每次隨機產生的車不一樣，數字會稍微不同。下面是我們用同一套程式、每種情況跑 20 批車的正式結果（像真人的駕駛）。每格是開 10 公里多花的秒數，底下小字是 20 批裡有幾批變慢。</p>
+<p class="note">網站上的實驗每次隨機產生的車不一樣，數字會稍微不同。下面是我們用同一套程式、每種情況跑 20 批車的正式結果（像真人的駕駛）。每格是開 10 公里多花的秒數（20 批的中位數），底下小字是 20 批裡有幾批變慢。</p>
 <div class="tabs seg" id="ftab" style="max-width:24rem"><button data-v="1800" aria-pressed="true">車少（1,800 台／時）</button><button data-v="3600" aria-pressed="false">車多（3,600 台／時）</button></div>
 <p class="note swipe">表格可以左右滑，看三個地點</p>
 <div class="tablewrap"><table id="official"></table></div>
@@ -168,7 +168,7 @@ footer{margin-top:3.5rem;padding-top:1.25rem;border-top:1px solid var(--line);co
 <h2>先講清楚：這個實驗不能回答的事</h2>
 <ul class="plain note">
  <li>這是電腦模擬，不是真的上路量出來的，不能直接說「政策改了就會快幾秒」。</li>
- <li>車想開多快，用的是 ETC 量到的清晨和深夜真實車速；大家多常換車道，是用偵測器量到的「各車道有幾成車」去調，並拿另一週的資料對過（內線車流比例平均差約 5 個百分點）。</li>
+ <li>車想開多快，用的是 ETC 量到的清晨和深夜真實車速；大家多常換車道，是用偵測器量到的「各車道有幾成車」去調，並拿另一週的資料對過（內線車流比例平均差約 4.4 個百分點）。</li>
  <li>大家被擋住時多常往左超車，我們沒有直接量到。這會影響「很趕的人」那一欄的結論：超車越積極，取消例外對很趕的人越有利。對「乖乖開速限的人」，不管怎麼調，取消例外都沒有讓他們變快。</li>
  <li>現實中內線龜車有多少、待多久，沒有資料，網站上是假設的情況。</li>
  <li>急煞次數只能比較多或少，不能換算成車禍會不會增加。</li>
@@ -184,20 +184,22 @@ footer{margin-top:3.5rem;padding-top:1.25rem;border-top:1px solid var(--line);co
 <script>
 const $=id=>document.getElementById(id);
 let S=null,SUM=null,anim=null;
-const st={rule:1,slow:0,cap:'95',real:1};
-const PRESET={noexc:{rule:1,slow:0,cap:'95'},slow:{rule:0,slow:1,cap:'95'},near:{rule:0,slow:1,cap:'near'},yield:{rule:2,slow:0,cap:'95'}};
+const st={rule:1,slow:0,off:-20,real:1};
+const PRESET={noexc:{rule:1,slow:0,off:-20},slow:{rule:2,slow:1,off:-20},near:{rule:2,slow:1,off:0},yield:{rule:2,slow:0,off:-20}};
 const press=(box,v)=>{for(const b of $(box).children)b.setAttribute('aria-pressed',String(b.dataset.v===String(v)));};
-function sync(){press('rule',st.rule);press('slow',st.slow);press('cap',st.cap);press('real',st.real);
-  for(const b of $('cap').children)b.disabled=!st.slow;$('share').disabled=$('hold').disabled=!st.slow;
-  for(const b of $('q').children){const p=PRESET[b.dataset.p];b.setAttribute('aria-pressed',String(p.rule===st.rule&&p.slow===st.slow&&(!p.slow||p.cap===st.cap)));}
+function sync(){press('rule',st.rule);press('slow',st.slow);press('off',st.off);press('real',st.real);
+  for(const b of $('off').children)b.disabled=!st.slow;$('share').disabled=$('hold').disabled=!st.slow;
+  for(const b of $('q').children){const p=PRESET[b.dataset.p];b.setAttribute('aria-pressed',String(p.rule===st.rule&&p.slow===st.slow&&(!p.slow||p.off===st.off)));}
   const site=$('site').value,lim=S?S[site].limit:110;
   const rule=['開到速限可以待內線（現在的做法）','超完車一律回中線','後面有車就讓'][st.rule];
-  const slow=st.slow?`，內線有 ${$('share').value/10} 成龜車待 ${holdTxt()}（${st.cap==='near'?`開 ${lim-5} 公里`:'95 公里以下'}）`:'，內線沒有龜車';
-  $('sum').innerHTML=`你選的情況：<b>${site}</b>、${$('flow').value==='1800'?'車少':'車多'}、<b>${rule}</b>${slow}。`;}
+  for(const b of $('off').children)b.textContent=(lim+ +b.dataset.v)+(+b.dataset.v===0?'（速限）':'');
+  const slow=st.slow?`，內線有龜車（佔小客車 ${$('share').value}%）開 ${lim+st.off} 公里、待 ${holdTxt()}不走。對照：同一批龜車照規矩會讓`:'，內線沒有龜車。對照：現在的做法';
+  $('sum').innerHTML=`你選的情況：<b>${site}</b>、${$('flow').value==='1800'?'車少':'車多'}、<b>${rule}</b>${slow}。`;
+  $('resTitle').textContent=st.slow?'跟「龜車會讓」比，開 10 公里多花幾秒':'跟現在的做法比，開 10 公里多花幾秒';$('labA').textContent=st.slow?'龜車會讓':'現在的做法';}
 const holdTxt=()=>{const s=+$('hold').value;return s%60?`${s} 秒`:`${s/60} 分鐘`;};
 $('q').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(st,PRESET[b.dataset.p]);sync();});
-for(const k of ['rule','slow','cap','real'])$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st[k]=k==='cap'?b.dataset.v:+b.dataset.v;sync();});
-$('share').oninput=()=>{$('shareV').textContent=$('share').value/10+' 成';sync();};
+for(const k of ['rule','slow','off','real'])$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st[k]=+b.dataset.v;sync();});
+$('share').oninput=()=>{$('shareV').textContent=$('share').value+'%';sync();};
 $('hold').oninput=()=>{$('holdV').textContent=holdTxt();sync();};
 $('site').onchange=$('flow').onchange=sync;
 fetch('data/sites.json').then(r=>r.json()).then(j=>{S=j;sync();});
@@ -211,10 +213,10 @@ $('run').onclick=()=>{
   w.onmessage=e=>{const d=e.data;
     if(d.type==='progress'){$('status').textContent=`已跑完 ${d.done}／${d.seeds} 批`;return;}
     w.terminate();$('run').disabled=false;$('status').textContent='跑完了。可以換一個問題再跑。';show(d.rows);play(d.frames);};
-  w.postMessage({S,site:$('site').value,flow:+$('flow').value,rule:st.rule,slowOn:!!st.slow,slowShare:$('share').value/100,hold:+$('hold').value,capMode:st.cap,realistic:!!st.real,seeds:10});
+  w.postMessage({S,site:$('site').value,flow:+$('flow').value,rule:st.rule,slowOn:!!st.slow,slowShare:$('share').value/100,hold:+$('hold').value,offset:st.off,realistic:!!st.real,seeds:10});
 };
 function show(rows){
-  const avg=k=>{const v=rows.map(r=>r[k]).filter(Number.isFinite);return [v.reduce((a,b)=>a+b,0)/v.length,v.filter(x=>x>0).length,v.length];};
+  const avg=k=>{const v=rows.map(r=>r[k]).filter(Number.isFinite).sort((a,b)=>a-b),n=v.length,md=n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2;return [md,v.filter(x=>x>0).length,n];};
   let h='';
   for(const [k,lab,desc] of WHO){const [m,up,n]=avg(k);
     h+=`<div><span class="l">${lab}</span><span class="n ${cls(m)}">${sec(m)} <small>（${n} 批有 ${up} 批變慢）</small></span><span class="l">${desc}</span></div>`;}
@@ -247,19 +249,19 @@ function play(frames){
   anim=requestAnimationFrame(tick);
 }
 // 正式結果
-const OFF=[['規則 B−A','95.0','超完車一律回中線'],['內線慢車｜規則A','95.0','內線有 2 成龜車待 3 分鐘'],['內線慢車｜規則A','速限-5','龜車自以為開到速限（差 5 公里）'],['規則 C−A','95.0','後面有車就讓']];
+const OFF=[['規則','B−A',0,'超完車一律回中線（對照：現在的做法）'],['龜車不讓','C',-20,'龜車比速限慢 20、待 3 分鐘不走（對照：龜車會讓）'],['龜車不讓','C',0,'龜車開到速限、待 3 分鐘不走（對照：龜車會讓）'],['規則','C−A',0,'後面有車就讓（對照：現在的做法）']];
 let ftab=1800;
 $('ftab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ftab=+b.dataset.v;press('ftab',ftab);official();});
 function official(){if(!SUM)return;
   const sites=['中壢','台中','岡山'];
-  let h='<thead><tr><th>情況（跟現在的做法比）</th><th>誰</th>'+sites.map(s=>`<th>${s}</th>`).join('')+'</tr></thead><tbody>';
-  for(const [exp,cap,lab] of OFF){
+  let h='<thead><tr><th>情況</th><th>誰</th>'+sites.map(s=>`<th>${s}</th>`).join('')+'</tr></thead><tbody>';
+  for(const [exp,rl,off,lab] of OFF){
     for(const [m,who] of [['開到速限','乖乖開速限的人'],['超速10以上','很趕的人']]){
-      h+=`<tr><td>${who==='乖乖開速限的人'?lab:''}</td><td>${who}</td>`+sites.map(s=>{const r=SUM.find(r=>r.mode==='擬真'&&r.exp===exp&&String(r.cap)===cap&&r.metric===m&&r.site===s&&r.flow===ftab&&Math.abs(r.share-.2)<1e-9&&r.hold===180);
-        return r?`<td><span class="${cls(r.mean)}">${sec(r.mean)}</span><span class="c">20 批有 ${Math.round(r.share_slower*20)} 批變慢</span></td>`:'<td>—</td>';}).join('')+'</tr>';}
+      h+=`<tr><td>${who==='乖乖開速限的人'?lab:''}</td><td>${who}</td>`+sites.map(s=>{const r=SUM.find(r=>r.mode==='擬真'&&r.exp===exp&&r.rule===rl&&r.offset===off&&r.metric===m&&r.site===s&&r.flow===ftab&&Math.abs(r.share-(exp==='規則'?0:.09))<1e-9&&r.hold===(exp==='規則'?0:180));
+        return r?`<td><span class="${cls(r.median)}">${sec(r.median)}</span><span class="c">20 批有 ${Math.round(r.share_slower*20)} 批變慢</span></td>`:'<td>—</td>';}).join('')+'</tr>';}
   }
   $('official').innerHTML=h+'</tbody>';
-  $('offNote').textContent=ftab===3600?'車多的時候，路上開始出現走走停停，每批結果差很多，看「幾批變慢」比看平均可靠。':'中壢這段速限是 100，所以那裡的「開到速限」指 100 公里。';
+  $('offNote').textContent=ftab===3600?'車多的時候，路上開始出現走走停停，每批結果差很多，數字只列出來，不下結論。':'中壢這段速限是 100，所以那裡的「開到速限」指 100 公里。';
 }
 fetch('data/summary.json').then(r=>r.json()).then(j=>{SUM=j;official();});
 </script>

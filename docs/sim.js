@@ -140,7 +140,8 @@ function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; le
 function gauss(rnd) { let u = 0, w = 0; while (u === 0) u = rnd(); w = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * w); }
 function erf(z) { const s = Math.sign(z); z = Math.abs(z); const t = 1 / (1 + 0.3275911 * z); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z)); }
 const SEND = 1200, WARM = 300;
-function makeCars(S, site, flow, seed, slowShare, slowCap) {
+// slowShare：龜車台數佔主線小客車（不含匝道車）的比例；slowOffset：龜車想開的速度＝速限＋slowOffset（km/h）。與 model/scenario.py 的 slow_offset 定義相同（亂數流不同）。
+function makeCars(S, site, flow, seed, slowShare, slowOffset) {
   const p = S[site], lim = p.limit, frac = p.ramp_share, rnd = mulberry32(828700 + 1000 * flow + seed);
   const N = Math.round(flow * (1 + frac) * SEND / 3600);
   const arr = new Float64Array(N); for (let i = 0; i < N; i++) arr[i] = rnd() * SEND; arr.sort();
@@ -161,14 +162,13 @@ function makeCars(S, site, flow, seed, slowShare, slowCap) {
     wish[i] = Math.max(60, qs[k] + (qs[k + 1] - qs[k]) * (pct - k));
   }
   const inside = []; for (let i = 0; i < N; i++) if (route[i] === 0) inside.push(i);
-  inside.sort((a, b) => style[a] - style[b]);
-  const low = inside.slice(0, Math.round(Math.max(0.2, slowShare) * inside.length));
-  for (let i = low.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); [low[i], low[k]] = [low[k], low[i]]; }
-  for (const i of low) wish[i] = Math.min(wish[i], slowCap);
-  const locked = low.slice(0, Math.min(Math.round(inside.length * slowShare), low.length));
+  for (let i = inside.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); [inside[i], inside[k]] = [inside[k], inside[i]]; }
+  let small = 0; for (let i = 0; i < N; i++) if (typ[i] === 0 && route[i] !== 3) small++;
+  const locked = inside.slice(0, Math.min(inside.length, Math.round(slowShare * small)));
+  for (const i of locked) wish[i] = lim + slowOffset;
   const measured = new Uint8Array(N); for (let i = 0; i < N; i++) measured[i] = arr[i] >= WARM && route[i] !== 3 ? 1 : 0;
   for (let i = 0; i < N; i++) wish[i] /= 3.6;
-  return { cars: { arr, route, typ, wish, head, accept, key, limit: lim / 3.6 }, locked, low, measured, limitKmh: lim };
+  return { cars: { arr, route, typ, wish, head, accept, key, limit: lim / 3.6 }, locked, measured, limitKmh: lim };
 }
 
 if (typeof module !== 'undefined') module.exports = { sim, makeCars, SEND, WARM };
