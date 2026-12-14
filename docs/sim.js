@@ -1,10 +1,10 @@
 // 三車道高速公路模擬：model/engine.py 的逐行 JavaScript 移植（網站用）。
-// 同一批車輸入時，輸出與 Python 版一致（見 scripts/04_check_js.py）。opt：tau 反應延遲秒數、lcdur 換道秒數、pleft、pright 換道機率（說明見 model/engine.py）。
+// 同一批車輸入時，輸出與 Python 版一致（見 scripts/04_check_js.py）。opt：tau 反應延遲秒數、lcdur 換道秒數、pleft、pright 換道機率、entry2 進場速度版本（說明見 model/engine.py）。
 // 車道 0＝內側、1＝中線、2＝外側、3＝加速車道。rule 0＝A（開到速限可留內線）、1＝B（拿掉例外）、2＝C。
 
 function sim(c, rule, rate, sticky, hold, onStep, opt) {
   opt = opt || {};
-  const tau = opt.tau || 0, lcdur = opt.lcdur || 0, pleft = opt.pleft === undefined ? 0.38 : opt.pleft, pright = opt.pright === undefined ? 0.04 : opt.pright;
+  const tau = opt.tau || 0, lcdur = opt.lcdur || 0, pleft = opt.pleft === undefined ? 0.38 : opt.pleft, pright = opt.pright === undefined ? 0.04 : opt.pright, entry2 = opt.entry2 || 0;
   const arr = c.arr, route = c.route, typ = c.typ, wish = c.wish, head = c.head, accept = c.accept, key = c.key, limit = c.limit;
   const N = arr.length, dt = 0.5, L = 10000, ramp = 5000;
   const K = Math.round(tau / dt), xh = [], vh = [];
@@ -37,7 +37,7 @@ function sim(c, rule, rate, sticky, hold, onStep, opt) {
       const pos = a === 3 ? ramp : 0;
       const z = last[a], gap = x[z] - pos - length[z];
       const i = q[a][lo[a]];
-      const speed = Math.min(wish[i], v[z] + 1, a === 3 ? 21 : 34);
+      const speed = (entry2 === 1 && a < 3) ? Math.min(wish[i], Math.sqrt(v[z] * v[z] + 4 * Math.max(gap - 2, 0))) : Math.min(wish[i], v[z] + 1, a === 3 ? 21 : 34);
       if (gap < 2 + speed * head[i] * 0.82) continue;
       lo[a]++; ln[i] = a; x[i] = pos; v[i] = speed; entry[i] = t; ix[m] = i; m++;
     }
