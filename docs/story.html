@@ -132,7 +132,7 @@ svg .bn{fill:#7a7366}svg .br{fill:var(--red)}svg .bp{fill:var(--paper)}svg .bm{f
 #ctl{position:absolute;left:50%;transform:translateX(-50%);top:3.75rem;display:none;gap:.5rem}
 #ctl button{font:inherit;font-size:.8125rem;color:var(--paper);background:rgba(20,18,14,.9);border:1px solid #4a443b;border-radius:999px;padding:.2rem .8rem;cursor:pointer}
 #prog{position:absolute;left:1.5rem;top:1.35rem;display:flex;gap:.375rem;margin:0;padding:0;list-style:none;font-size:.75rem;color:var(--mute)}
-#prog li{border-top:2px solid var(--line);padding-top:.25rem;width:5.5rem}
+#prog li{border-top:2px solid var(--line);padding-top:.25rem;width:3.75rem}
 #prog li.on{border-color:var(--red);color:var(--paper2)}
 
 /* 捲動敘事 */
@@ -141,7 +141,7 @@ svg .bn{fill:#7a7366}svg .br{fill:var(--red)}svg .bp{fill:var(--paper)}svg .bm{f
 #road{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud{position:absolute;left:50%;transform:translateX(-50%);top:1.25rem;display:flex;gap:.5rem;align-items:center;font-size:.8125rem;color:var(--paper2);background:rgba(20,18,14,.85);border:1px solid var(--line);border-radius:999px;padding:.3rem .9rem;white-space:nowrap}
 #hud i{width:.5rem;height:.5rem;border-radius:50%;background:var(--red);display:inline-block}
-#lost{position:absolute;right:2rem;bottom:9vh;text-align:right;opacity:0;transition:opacity .25s}
+#lost{position:absolute;right:2rem;bottom:2.5vh;text-align:right;opacity:0;transition:opacity .25s}
 #lost b{display:block;font-family:var(--serif);font-weight:700;font-size:3.25rem;line-height:1.05;color:var(--red);font-variant-numeric:tabular-nums}
 #lost span{font-size:.8125rem;color:var(--mute)}
 #wall{position:absolute;inset:0;pointer-events:none}
@@ -149,7 +149,7 @@ svg .bn{fill:#7a7366}svg .br{fill:var(--red)}svg .bp{fill:var(--paper)}svg .bm{f
 #wall .cm.on{opacity:1;transform:none}
 #wall .cm .cm-t{font-size:.9375rem}
 .steps{position:relative;z-index:2;margin-top:-100vh;margin-top:-100svh}
-.step{min-height:85vh;min-height:85svh;display:flex;align-items:flex-start;padding:14vh 1.5rem 0}
+.step{min-height:85vh;min-height:85svh;display:flex;align-items:flex-start;padding:10vh 1.5rem 0}
 .step:first-child{min-height:100vh;min-height:100svh}
 .step:last-child{min-height:125vh;min-height:125svh}
 .card{width:26rem;max-width:100%;background:rgba(14,13,10,.95);border:1px solid var(--line);border-radius:1rem;padding:1.375rem 1.5rem;box-shadow:0 20px 40px -20px rgba(0,0,0,.8)}
@@ -162,7 +162,22 @@ svg .bn{fill:#7a7366}svg .br{fill:var(--red)}svg .bp{fill:var(--paper)}svg .bm{f
 .key{display:inline-block;width:1.1rem;height:.55rem;border-radius:2px;vertical-align:middle;margin:0 .2rem .12rem;background:var(--red)}
 .ghost{display:inline-block;width:1.1rem;height:.55rem;border-radius:2px;vertical-align:middle;margin:0 .2rem .12rem;border:1.5px dashed var(--paper)}
 
-.end{max-width:46rem;margin:0 auto;padding:6rem 1.5rem 3rem}
+.mot{max-width:62rem;margin:0 auto;padding:7rem 1.5rem 0}
+.mot>.lbl{display:block;font-size:.8125rem;color:var(--mute);margin-bottom:.25rem}
+.mot h2{font-family:var(--serif);font-weight:700;font-size:2.75rem;line-height:1.25;margin:0 0 .75rem}
+.law{margin:0 0 2rem;padding:1.25rem 1.5rem;border:1px solid #4a443b;background:var(--ink2);border-radius:.75rem;max-width:46rem}
+.law p{margin:0 0 .5rem;font-size:1.125rem;line-height:1.8}
+.law mark{background:none;color:var(--paper);font-weight:700;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:.25em}
+.law cite{display:block;font-style:normal;font-size:.8125rem;color:var(--mute)}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
+.mcol{border-top:2px solid var(--line);padding-top:1rem}
+.mcol h3{font-family:var(--serif);font-weight:700;font-size:1.25rem;margin:0 0 .5rem}
+.mcol p,.mcol li{color:var(--paper2);font-size:1rem}
+.mcol ul{margin:0;padding-left:1.1rem}.mcol li{margin:.375rem 0}
+.mverdict{margin-top:2.5rem;padding:1.5rem 1.75rem;border:1px solid var(--line);border-radius:1rem;background:var(--ink2)}
+.mverdict p{margin:.5rem 0;font-size:1.125rem;line-height:1.85}
+.mverdict p:first-child{font-family:var(--serif);font-weight:700;font-size:1.25rem}
+.end{max-width:62rem;margin:0 auto;padding:6rem 1.5rem 3rem}
 .end p{color:var(--paper2)}
 .ctas{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
 .btn{display:inline-flex;align-items:center;gap:.5rem;border-radius:999px;padding:.75rem 1.5rem;font-weight:800;text-decoration:none;transition:filter .15s,background .15s}
@@ -171,14 +186,14 @@ svg .bn{fill:#7a7366}svg .br{fill:var(--red)}svg .bp{fill:var(--paper)}svg .bm{f
 .btn.sec{border:1px solid #4a443b;color:var(--paper)}
 .btn.sec:hover{background:var(--ink3)}
 .btn svg{width:1rem;height:1rem;fill:currentColor}
-footer{max-width:46rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px solid var(--line);font-size:.8125rem;color:var(--mute);line-height:1.7}
+footer{max-width:62rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px solid var(--line);font-size:.8125rem;color:var(--mute);line-height:1.7}
 
 @media (max-width:48rem){
  h1{font-size:1.875rem}.dek{font-size:1.0625rem}
  .intro{margin-top:-6rem}
  .qs>h2,.end h2{font-size:1.625rem}
  .qa{grid-template-columns:1fr;gap:1rem;padding:1.75rem 0}
- .vgrid,#grad{grid-template-columns:1fr}.types{grid-template-columns:repeat(2,minmax(0,1fr))}#prog{display:none}#ctl{top:3.25rem}
+ .vgrid,#grad,.mgrid{grid-template-columns:1fr}.mot h2{font-size:2rem}.types{grid-template-columns:repeat(2,minmax(0,1fr))}#prog{display:none}#ctl{top:3.25rem}
  #wall .cm{left:4%;right:4%;top:3.5rem;width:auto!important}.verdict h2{font-size:2rem}.vcol{padding:1.25rem}
  .big{font-size:3.25rem}.who{font-size:1.125rem}
  .step{align-items:flex-end;padding:0 1rem 2rem}
@@ -266,10 +281,10 @@ footer{max-width:46rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px s
  <div class="stage">
   <canvas id="road" aria-label="模擬國道車流的俯瞰動畫"></canvas>
   <div id="wall" aria-hidden="true"></div>
-  <ol id="prog" aria-hidden="true"><li class="on">1 留言在吵</li><li>2 真實的路</li><li>3 跟拍一台車</li></ol>
+  <ol id="prog" aria-hidden="true"><li class="on">留言</li><li>真實的路</li><li>問題一</li><li>問題二</li><li>問題三</li><li>問題四</li></ol>
   <div id="hud"><i></i><span id="hudT">準備路上的車…</span></div>
   <div id="ctl"><button type="button" id="bPause">暫停</button><button type="button" id="bReplay">重播</button></div>
-  <div id="lost" aria-live="polite"><b id="lostN">+0.0 秒</b><span>這台車已經多花的時間</span></div>
+  <div id="lost" aria-live="polite"><b id="lostN">+0.0 秒</b><span id="lostT">這台車已經多花的時間</span></div>
  </div>
  <div class="steps">
   <div class="step" data-step="0"><div class="card">
@@ -293,14 +308,63 @@ footer{max-width:46rem;margin:0 auto;padding:1.5rem 1.5rem 4rem;border-top:1px s
    <p>兩台之間拉開的距離，就是它被拖慢的時間。</p>
    <p class="note">這台是被拖得最久的其中一台。所有很趕的人合起來看，中位數是每 10 公里多 14.5 秒。</p>
   </div></div>
+  <div class="step" data-step="3" id="ch-2"><div class="card">
+   <span class="lbl">問題二</span>
+   <div data-cm="q2"></div>
+   <h3>超完車一律回中線，開速限的人會變快嗎？</h3>
+   <p>換一批<b>沒有龜車</b>的車，同一批車跑兩次：一次照現在的做法，一次規定超完車一律回中線。</p>
+   <p>跟著這台<b>想開 <span id="t2Wish">106</span></b> 的車，它是乖乖開速限的人。虛線框<span class="ghost"></span>是同一台車照現在的做法開到的位置。</p>
+   <p class="note">這台車的結果，接近這批車裡開速限的人的中間值。20 批合起來看，開速限的人每 10 公里多花 2.1 秒，沒有變快。</p>
+  </div></div>
+  <div class="step" data-step="4" id="ch-3"><div class="card">
+   <span class="lbl">問題三</span>
+   <div data-cm="q3"></div>
+   <h3>進進出出，到底多了多少？</h3>
+   <p>同一個「一律回中線」的模擬，這次鏡頭沿著路往前走。<span class="hl">正在換車道的車是紅色</span>。</p>
+   <p>右下角在數：從這一段開始，整條 10 公里的路上，比現在的做法多換了幾次車道。</p>
+   <p class="note">換車道變多，不等於車禍變多。實驗只能數換道和急煞的次數，不能換算成事故率。</p>
+  </div></div>
+  <div class="step" data-step="5" id="ch-4"><div class="card">
+   <span class="lbl">問題四</span>
+   <div data-cm="q4"></div>
+   <h3>後面有車就讓，很趕的人快多少？</h3>
+   <p>規則改成：開到速限可以待在內線，但後面有更快的車，就回中線讓他過。</p>
+   <p>跟著這台<b>想開 <span id="t4Wish">120</span></b> 的車。虛線框<span class="ghost"></span>是它照現在的做法開到的位置；這一次，它跑在虛線框<b>前面</b>。</p>
+   <p class="note">這台車的結果，接近這批車裡很趕的人的中間值。20 批合起來看，很趕的人每 10 公里快 3.5 秒；想開快一點的人多花 4.9 秒、開速限的人多花 1.1 秒。</p>
+  </div></div>
+ </div>
+</section>
+
+<section class="mot" aria-labelledby="moth">
+ <span class="lbl">最後一題</span>
+ <h2 id="moth">交通部錯了嗎？這個實驗只能回答一半</h2>
+ <p class="vlead">「內線開 110 可以不讓」這個例外，寫在交通部訂的《高速公路及快速公路交通管制規則》第 8 條。原文是這樣：</p>
+ <blockquote class="law"><p>內側車道為超車道。但小型車<mark>於不堵塞行車之狀況下</mark>，得以該路段容許之最高速限行駛於內側車道。</p><p>在交通壅塞時，小型車得不受前項第一款及第三款之限制。</p>
+  <cite>第 8 條第 1 項第 3 款、第 2 項。<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=K0040019&amp;flno=8">全國法規資料庫</a>，2026 年 12 月 15 日查閱。</cite></blockquote>
+ <div class="mgrid">
+  <div class="mcol"><h3>法條其實有條件</h3>
+   <p>例外只給<b>開到最高速限</b>、而且<b>不堵塞行車</b>的小型車。開 90 待在內線，本來就不在例外裡。</p>
+   <p>大家吵的「開 110 能不能不讓」，照字面讀，後面的車被堵住了，就不在例外裡。</p></div>
+  <div class="mcol"><h3>實驗能回答的</h3>
+   <ul><li>龜車開 90 不讓，很趕的人每 10 公里多 14.5 秒；開 110 不讓，多 4.7 秒。</li>
+   <li>把例外整個拿掉、一律回中線：開速限的人沒有變快（多 2.1 秒），換車道多了 52 次。</li>
+   <li>照「不堵塞」的意思，後面有車就讓：很趕的人快 3.5 秒，其他人多花 0.5～5 秒。</li></ul></div>
+  <div class="mcol"><h3>實驗回答不了的</h3>
+   <ul><li>「不堵塞」在路上怎麼判斷、怎麼執法。</li><li>車禍會不會變多。</li><li>駕駛人會不會照規則開。</li><li>車多、塞車的時候。</li><li>現實中龜車有多少、會待多久。</li></ul></div>
+ </div>
+ <div class="mverdict">
+  <p>所以，交通部錯了嗎？從實驗結果看，問題不在「開 110 可以待內線」這個例外本身：把它拿掉，開速限的人沒有變快；拖慢最多的，是法條本來就不允許的慢車。</p>
+  <p>法條裡「不堵塞」這個條件，照著做會讓很趕的人變快，但其他人要多花一點時間。要不要這樣取捨、怎麼執法，是政策的選擇；實驗能做的，是把代價算出來給大家看。</p>
+  <p class="vcond">數字都是國道一號台中段、車少時段（每小時 1,800 台）、20 批模擬的中位數。</p>
  </div>
 </section>
 
 <section class="end">
- <h2>原型到這裡為止</h2>
- <p>接下來會一段一段帶你看另外三題：規定超完車一律回中線、外側會不會塞爆、後面有車就讓。最後把整個實驗交給你自己玩。</p>
+ <h2>換你來跑</h2>
+ <p>上面每一個數字，都可以在網站上自己重跑：換地點、換車量、換龜車的速度和數量。程式和資料都放在 GitHub，歡迎下載驗證，也歡迎拿去延伸。</p>
  <div class="ctas">
   <a class="btn pri" href="index.html">自己玩實驗</a>
+  <a class="btn sec" href="https://github.com/pirrer/freeway-lane-lab">看程式和資料</a>
   <a class="btn sec" href="https://www.youtube.com/@foxh?sub_confirmation=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>訂閱 fOx Hsiao 頻道</a>
  </div>
 </section>
