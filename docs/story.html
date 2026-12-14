@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>國道內線開 110 不讓，誰變慢了？</title>
+<meta name="description" content="用國道一號真實資料做的電腦實驗：內線開 110 不讓，到底誰變慢了。">
+<style>
+:root{--ink:#0c0b09;--panel:#16140f;--paper:#f1ece1;--red:#db4a3a;--mute:#a39b8b;--line:#2e2a24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75}
+::selection{background:var(--red);color:var(--paper)}
+a{color:var(--paper);text-underline-offset:.2em}
+.hero{position:relative;margin:0}
+.hero img{display:block;width:100%;height:clamp(18rem,56vw,38rem);object-fit:cover;object-position:50% 60%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(12,11,9,0) 40%,rgba(12,11,9,.9) 90%,#0c0b09)}
+.hero figcaption{position:absolute;right:1rem;top:.75rem;z-index:1;font-size:.75rem;color:#e6dfd2;text-shadow:0 1px 3px #000}
+.intro{position:relative;z-index:1;max-width:40rem;margin:-7rem auto 0;padding:0 1.25rem}
+h1{font-size:2.5rem;line-height:1.25;margin:0 0 1rem;font-weight:900;text-wrap:balance}
+.dek{font-size:1.1875rem;margin:0 0 1.25rem}
+.fixed{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:.875rem 1.125rem;font-size:.9375rem;margin:0}
+.by{color:var(--mute);font-size:.875rem;margin:1rem 0 0}
+/* 捲動敘事 */
+.scrolly{position:relative;margin-top:4rem}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#road{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;left:50%;transform:translateX(-50%);top:1rem;font-size:.875rem;color:var(--mute);white-space:nowrap;transition:opacity .25s}
+#lost{position:absolute;right:2rem;bottom:8vh;text-align:right;opacity:0;transition:opacity .25s}
+#lost b{display:block;font-size:2.25rem;line-height:1.1;font-weight:900;color:var(--red);font-variant-numeric:tabular-nums}
+#lost span{font-size:.8125rem;color:var(--mute)}
+#quotes{position:absolute;inset:0;pointer-events:none}
+.qt{position:absolute;max-width:17rem;background:rgba(22,20,15,.92);border:1px solid var(--line);border-radius:.75rem;padding:.625rem .875rem;font-size:.9375rem;line-height:1.55;opacity:0;transform:translateY(.75rem);transition:opacity .4s cubic-bezier(.16,1,.3,1),transform .4s cubic-bezier(.16,1,.3,1)}
+.qt small{display:block;color:var(--mute);font-size:.75rem;margin-top:.25rem}
+.qt.on{opacity:1;transform:none}
+.steps{position:relative;z-index:2;margin-top:-100vh;margin-top:-100svh}
+.step{min-height:100vh;min-height:100svh;display:flex;align-items:flex-start;padding:12vh 1.25rem 0}
+.step:first-child{min-height:120vh}
+.step:last-child{min-height:170vh}
+.card{max-width:24rem;background:rgba(12,11,9,.9);border:1px solid var(--line);border-radius:.875rem;padding:1.125rem 1.25rem;font-size:1.0625rem}
+.card p{margin:.5rem 0}
+.card b{color:var(--paper)}
+.card .note{color:var(--mute);font-size:.875rem}
+.key{display:inline-block;width:1.1rem;height:.55rem;border-radius:2px;vertical-align:middle;margin:0 .25rem .1rem}
+.end{max-width:40rem;margin:0 auto;padding:6rem 1.25rem 4rem}
+.end h2{font-size:1.5rem;margin:0 0 .75rem}
+.btn{display:inline-block;margin-top:.75rem;background:#b8382a;color:var(--paper);border-radius:.75rem;padding:.75rem 1.25rem;font-weight:800;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (max-width:40rem){
+ h1{font-size:1.875rem}.dek{font-size:1.0625rem}
+ .step{align-items:flex-end;padding:0 1rem 2.5rem}
+ .card{max-width:none;font-size:1rem}
+ .qt{max-width:13rem;font-size:.875rem}
+ #lost{top:3rem;bottom:auto;right:1rem}#lost b{font-size:1.75rem}
+}
+@media (prefers-reduced-motion:reduce){.qt{transition:none}}
+</style>
+</head>
+<body>
+<figure class="hero"><img src="img/hero-1600.jpg" srcset="img/hero-800.jpg 800w, img/hero-1600.jpg 1600w" sizes="100vw" width="1600" height="733" alt="駕駛視角：前方一台紅色轎車開在國道最內側車道"><figcaption>電腦 3D 示意畫面</figcaption></figure>
+<header class="intro">
+ <h1>國道內線開 110 不讓，<br>誰變慢了？</h1>
+ <p class="dek">大家為這件事吵了好幾年。我們不吵，用國道一號的真實資料做了一條電腦裡的路，讓同一批車在不同規則下各開一次，看誰真的變慢。</p>
+ <p class="fixed">這次實驗由 Claude 和 OpenAI 最新的模型建置並互相檢核，資料完全開源，歡迎下載驗證並延伸使用</p>
+ <p class="by">fOx Hsiao｜往下捲動開始</p>
+</header>
+
+<section class="scrolly">
+ <div class="stage">
+  <canvas id="road" aria-label="模擬國道車流的俯瞰動畫"></canvas>
+  <div id="quotes" aria-hidden="true"></div>
+  <div id="hud">準備路上的車…</div>
+  <div id="lost" aria-live="polite"><b id="lostN">+0.0 秒</b><span>這台車已經多花的時間</span></div>
+ </div>
+ <div class="steps">
+  <div class="step" data-step="0"><div class="card">
+   <p>上一支影片底下，有<b>兩千多則留言</b>在吵同一件事：內線開到 110，到底要不要讓？</p>
+   <p class="note">留言摘自 YouTube、Instagram、Facebook，不列帳號。</p>
+  </div></div>
+  <div class="step" data-step="1"><div class="card">
+   <p>所以我們做了一條路。</p>
+   <p>這是國道一號<b>台中段</b>，速限 110，三個車道，最上面是內線。路上有多少車、每台車想開多快，都照高公局偵測器和 ETC 量到的真實資料。</p>
+   <p>你會看到，大家想開的速度差很多：有人想開 120 多，有人只想開 90 多。</p>
+   <p class="note">畫面跟著車流一起往前移，比旁邊快的車會往右跑，比較慢的會往左退。</p>
+  </div></div>
+  <div class="step" data-step="2"><div class="card">
+   <p>現在，讓內線出現幾台<b class="red" style="color:var(--red)">開不到速限、又待著不走</b>的車<span class="key" style="background:var(--red)"></span>。</p>
+   <p>跟著這台<b>想開 <span id="tWish">125</span></b> 的車。虛線框是<b>同一台車</b>：在沒有龜車的那次模擬裡，牠這時候會開到的位置。</p>
+   <p>兩台之間拉開的距離，就是牠被拖慢的時間。</p>
+  </div></div>
+ </div>
+</section>
+
+<section class="end">
+ <h2>原型到這裡為止</h2>
+ <p>接下來會是：把「110 例外」拿掉會怎樣、四種人各自變快還是變慢、交通部錯了嗎。最後再把實驗交給你自己玩。</p>
+ <a class="btn" href="index.html">先去玩實驗</a>
+</section>
+<script src="sim.js"></script>
+<script src="story.js"></script>
+</body>
+</html>
