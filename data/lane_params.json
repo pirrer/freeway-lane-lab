@@ -1,23 +1,23 @@
 {
  "中壢": {
-  "rate": 0.28,
+  "rate": 0.5,
   "pleft": 0.01,
-  "pright": 0.1,
-  "entry_inner": 0.18,
-  "fit_mae": 2.160466583020176
- },
- "台中": {
-  "rate": 0.28,
-  "pleft": 0.01,
-  "pright": 0.2,
-  "entry_inner": 0.45,
-  "fit_mae": 4.053509837475393
- },
- "岡山": {
-  "rate": 0.28,
-  "pleft": 0.1,
   "pright": 0.1,
   "entry_inner": 0.25,
-  "fit_mae": 2.628539116819238
+  "fit_mae": 2.2711371858509266
+ },
+ "台中": {
+  "rate": 0.8,
+  "pleft": 0.01,
+  "pright": 0.1,
+  "entry_inner": 0.45,
+  "fit_mae": 3.891230824566995
+ },
+ "岡山": {
+  "rate": 0.8,
+  "pleft": 0.1,
+  "pright": 0.1,
+  "entry_inner": 0.45,
+  "fit_mae": 2.413059629488769
  }
 }

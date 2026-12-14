@@ -10,9 +10,11 @@ ETCQ=json.load(open(Path(__file__).resolve().parent.parent/'data'/'etc_quantiles
 from math import erf,sqrt
 LIMIT={'中壢':100,'台中':110,'岡山':110}
 SEND=1200.;WARM=300.
-def make(site,flow=3600,seed=0,slow_cap=95.,slow_share=.20,slow_pool=.20,speed='etc',entry_inner=.34):
+def make(site,flow=3600,seed=0,slow_cap=95.,slow_share=.20,slow_pool=.20,speed='etc',entry_inner=.34,slow_offset=None):
     """slow_pool：內線進場小客車中，駕駛風格最慢、期望速度不超過 slow_cap 的比例（基準設定，各實驗相同）。
-    slow_share：其中被指定「留在內線」的比例（不超過 slow_pool 時從這群裡抽；超過時擴大這群）。"""
+    slow_share：其中被指定「留在內線」的比例（不超過 slow_pool 時從這群裡抽；超過時擴大這群）。
+    slow_offset（新版定義，給數字就啟用）：龜車＝從內線進場的小客車中隨機抽 slow_share 比例，期望速度固定為「速限＋slow_offset」km/h；
+    只有這些車被改速度，其他車全照 ETC 實測。slow_share=0 時沒有任何車被改。此時 slow_cap、slow_pool 不使用。"""
     p=PARAMS[site];frac,hvy,car,bus,truck=p['ramp_share'],p['heavy_share'],p['speed_S'],p['speed_L'],p['speed_T']
     rng=np.random.default_rng(828700+1000*flow+seed)
     N=int(round(flow*(1+frac)*SEND/3600))
@@ -37,7 +39,11 @@ def make(site,flow=3600,seed=0,slow_cap=95.,slow_share=.20,slow_pool=.20,speed='
         wish=wish.clip(60,None)
     else:  # 舊版：清晨深夜 VD 均速＋7（小車）／+3，依風格分散，上限速限＋25
         wish=(np.array([car+7,bus+3,truck+3])[typ]+style*np.where(typ==0,10,6)).clip(62,lim+25)
-    wish[low]=np.minimum(wish[low],slow_cap)
-    locked=low[:round(len(inside)*slow_share)]
+    if slow_offset is None:
+        wish[low]=np.minimum(wish[low],slow_cap)
+        locked=low[:round(len(inside)*slow_share)]
+    else:
+        locked=rng.permutation(inside)[:round(len(inside)*slow_share)]
+        wish[locked]=lim+slow_offset
     measured=(arr>=WARM)&(route!=3)
     return dict(arr=arr,route=route,typ=typ,wish=wish/3.6,head=head,accept=accept,key=key,limit=lim/3.6),locked,measured

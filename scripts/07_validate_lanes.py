@@ -25,8 +25,8 @@ MODES={'未校準（瞬間換道、無延遲）':(0.,0.,False),'校準後擬真�
 def job(a):
     site,flow,seed,mode=a;tau,lc,cal=MODES[mode]
     P=LP[site]
-    c,locked,meas=make(site,flow,seed,entry_inner=P['entry_inner'] if cal else .34);s=np.zeros(len(c['arr']),np.bool_)
-    o,*_=sim(c['arr'],c['route'],c['typ'],c['wish'],c['head'],c['accept'],c['key'],c['limit'],0,P['rate'] if cal else .28,s,180.,tau,lc,P['pleft'] if cal else .38,P['pright'] if cal else .04)
+    c,locked,meas=make(site,flow,seed,entry_inner=P['entry_inner'] if cal else .34,slow_share=0,slow_offset=0);s=np.zeros(len(c['arr']),np.bool_)
+    o,*_=sim(c['arr'],c['route'],c['typ'],c['wish'],c['head'],c['accept'],c['key'],c['limit'],0,P['rate'] if cal else .28,s,180.,tau,lc,P['pleft'] if cal else .38,P['pright'] if cal else .04,1)
     o=o[5:20]   # 第 5～20 分鐘
     return dict(site=site,flow=flow,seed=seed,mode=mode,sim_inner=o[:,13].sum()/o[:,11].sum()*100,sim_flow=o[:,11].sum()*4)
 J=[(s,f,i,md) for s in ['中壢','台中','岡山'] for f in (1200,2400,3600,4800) for i in range(10) for md in MODES]

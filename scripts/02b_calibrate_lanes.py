@@ -18,8 +18,8 @@ def observed(lo,hi):
     w['flow']=w.tot*6;w['inner']=w[0]/w.tot*100;w['outer']=w[2]/w.tot*100;w['bin']=pd.cut(w.flow,BINS,labels=LAB)
     return w.groupby(['site','bin'],observed=True).agg(obs_inner=('inner','mean'),obs_outer=('outer','mean'),n=('inner','size')).reset_index()
 def simulate(site,flow,seed,rate,pleft,pright,e0=.34):
-    c,locked,meas=make(site,flow,seed,entry_inner=e0);s=np.zeros(len(c['arr']),np.bool_)
-    o,*_=sim(c['arr'],c['route'],c['typ'],c['wish'],c['head'],c['accept'],c['key'],c['limit'],0,rate,s,180.,0.5,3.,pleft,pright)
+    c,locked,meas=make(site,flow,seed,entry_inner=e0,slow_share=0,slow_offset=0);s=np.zeros(len(c['arr']),np.bool_)
+    o,*_=sim(c['arr'],c['route'],c['typ'],c['wish'],c['head'],c['accept'],c['key'],c['limit'],0,rate,s,180.,0.5,3.,pleft,pright,1)
     o=o[5:20];tot=o[:,11].sum()
     return dict(site=site,flow=flow,seed=seed,sim_inner=o[:,13].sum()/tot*100,sim_flow=tot*4,outer_n=0)
 if __name__=='__main__':
