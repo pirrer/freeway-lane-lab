@@ -116,7 +116,7 @@
   { const g = fig('q1'), bA = g.el.querySelector('.again'), runsEl = g.el.querySelector('.runs');
     const batches = [T.avgFast], usedSeeds = new Set([T.seed]);
     const freshSeed = () => { let seed; do seed = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000000; while (usedSeeds.has(seed)); usedSeeds.add(seed); return seed; };
-    const show = () => { runsEl.innerHTML = '這一批的結果（各批很趕群平均）：' + batches.map((v, j) => `<b>第 ${j + 1} 批 +${v.toFixed(1)} 秒</b>`).join('、') + '。正式實驗 20 批的群組中位數另為 +14.5 秒。'; };
+    const show = () => { runsEl.innerHTML = '這一批的結果（各批很趕群平均）：' + batches.map((v, j) => `<b>第 ${j + 1} 批 +${v.toFixed(1)} 秒</b>`).join('、') + '。正式實驗 20 批的群組中位數另為 +13.8 秒。'; };
     show();
     bA.onclick = () => {
       bA.disabled = true; bA.textContent = '換車中…'; g.hud.textContent = '正在用新 seed 跑一批車…';
