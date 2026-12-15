@@ -268,7 +268,7 @@
     if (sc.count) {
       const s0 = Math.round((PAN0 - R.B.rec0) / DT), s = Math.max(s0, Math.min(R.B.NS - 1, Math.round((t - R.B.rec0) / DT)));
       const a = R.cumA[s] - R.cumA[s0], b = R.cumB[s] - R.cumB[s0];
-      g.lostN.textContent = '+' + (b - a) + ' 次'; g.lostN.style.color = 'var(--red)';
+      g.lostN.textContent = (b - a > 0 ? '+' : b - a < 0 ? '−' : '') + Math.abs(b - a) + ' 次'; g.lostN.style.color = 'var(--red)';
       g.lostT.textContent = `整條 10 公里：現在的做法 ${a} 次，一律回中線 ${b} 次`;
     }
     ctx.globalAlpha = fade; ctx.font = '600 13px ' + FONT; ctx.textAlign = 'center';
