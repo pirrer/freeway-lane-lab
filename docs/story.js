@@ -112,18 +112,20 @@
   const setWish = (k, i, cars) => { const e = fig(k).el.querySelector('.tw'); if (e) e.textContent = Math.round(cars.wish[i] * 3.6); };
   setWish('q1', T.F1.tgt, T.cars);
 
-  // 問題一：換一批車再跑
+  // 問題一：換一批車再跑。第一批固定供重現；按鈕每次抽新的 seed，共顯示 10 批。
   { const g = fig('q1'), bA = g.el.querySelector('.again'), runsEl = g.el.querySelector('.runs');
-    const batches = [T.avgFast], seeds = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-    const show = () => { runsEl.innerHTML = '你看過的每一批，很趕的人平均每 10 公里多花：' + batches.map((v, j) => `<b>第 ${j + 1} 批 +${v.toFixed(1)} 秒</b>`).join('、') + '。20 批的中位數是 +14.5 秒。'; };
+    const batches = [T.avgFast], usedSeeds = new Set([T.seed]);
+    const freshSeed = () => { let seed; do seed = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000000; while (usedSeeds.has(seed)); usedSeeds.add(seed); return seed; };
+    const show = () => { runsEl.innerHTML = '這一批的結果（各批很趕群平均）：' + batches.map((v, j) => `<b>第 ${j + 1} 批 +${v.toFixed(1)} 秒</b>`).join('、') + '。正式實驗 20 批的群組中位數另為 +14.5 秒。'; };
     show();
     bA.onclick = () => {
-      bA.disabled = true; bA.textContent = '換車中…'; g.hud.textContent = '正在跑新的一批車…';
+      bA.disabled = true; bA.textContent = '換車中…'; g.hud.textContent = '正在用新 seed 跑一批車…';
       setTimeout(() => {
-        let nt = null; while (!nt && seeds.length) nt = buildTurtle(seeds.shift());
+        let nt = null, attempts = 0; while (!nt && attempts++ < 20) nt = buildTurtle(freshSeed());
         if (nt) { T = nt; batches.push(T.avgFast); show(); setWish('q1', T.F1.tgt, T.cars); fig('road').reset(); }
         g.reset(); g.paused = false; g.el.querySelector('.pause').textContent = '暫停';
-        bA.textContent = seeds.length ? '換一批車再跑' : '十批都跑過了'; bA.disabled = !seeds.length;
+        const done = batches.length >= 10;
+        bA.textContent = done ? '十批都跑過了' : '換一批車再跑'; bA.disabled = done;
       }, 30);
     };
   }
@@ -141,7 +143,7 @@
       const ds = [];
       for (let i = 0; i < N; i++) {
         const w = cars.wish[i] * 3.6;
-        if (!made.measured[i] || cars.typ[i] || w < lo || w >= hi) continue;
+        if (!made.measured[i] || cars.typ[i] || w <= lo || w > hi) continue;
         if (cars.arr[i] < 460 || act.end[i] > 1270 || R.A.end[i] > 1270) continue;
         ds.push([i, act.end[i] - R.A.end[i]]);
       }
@@ -150,10 +152,13 @@
       const hit = ds.find(d => Math.sign(d[1]) === Math.sign(md) && Math.abs(d[1]) >= 1) || ds[0];
       return { i: hit[0], d: hit[1], md, n: ds.length };
     };
-    const q2 = typical(R.B, LIM - 10, LIM + 0.5), q4 = typical(R.C, LIM + 10, 999);
+    const q2 = typical(R.B, LIM - 10, LIM), q4 = typical(R.C, LIM + 10 + 1e-6, 999);
     R.q2 = q2; R.q4 = q4;
     R.F2 = follow(R.B, R.A, q2.i); R.F4 = follow(R.C, R.A, q4.i);
     setWish('q2', q2.i, cars); setWish('q4', q4.i, cars);
+    fig('q4').el.querySelector('.tw').textContent = '超過 120';
+    const setCarDiff = (key, d) => { const e = fig(key).el.querySelector('.car-diff'); if (e) e.textContent = `${d < 0 ? '快' : '多花'} ${Math.abs(d).toFixed(1)} 秒`; };
+    setCarDiff('q2', q2.d); setCarDiff('q4', q4.d);
     // 問題三：整條路上每 0.5 秒累計「開始換車道」的次數
     const cum = run => { const c = new Int32Array(run.NS); for (let s = 1; s < run.NS; s++) { let k = 0; const o = s * N, p = o - N;
       for (let i = 0; i < N; i++) if (run.L[o + i] % 80 && !(run.L[p + i] % 80) && isFinite(run.X[o + i]) && isFinite(run.X[p + i])) k++; c[s] = c[s - 1] + k; } return c; };
@@ -269,7 +274,7 @@
       const s0 = Math.round((PAN0 - R.B.rec0) / DT), s = Math.max(s0, Math.min(R.B.NS - 1, Math.round((t - R.B.rec0) / DT)));
       const a = R.cumA[s] - R.cumA[s0], b = R.cumB[s] - R.cumB[s0];
       g.lostN.textContent = (b - a > 0 ? '+' : b - a < 0 ? '−' : '') + Math.abs(b - a) + ' 次'; g.lostN.style.color = 'var(--red)';
-      g.lostT.textContent = `整條 10 公里：現在的做法 ${a} 次，一律回中線 ${b} 次`;
+      g.lostT.textContent = `這一批・700～980 秒窗原始累計：現在 ${a} 次，一律回中線 ${b} 次`;
     }
     ctx.globalAlpha = fade; ctx.font = '600 13px ' + FONT; ctx.textAlign = 'center';
     for (const [x, y, s, hi] of tags) {

@@ -5,13 +5,14 @@ importScripts('sim.js');
 const GROUPS = { slow10: (w, L) => w <= L - 10, atLimit: (w, L) => w > L - 10 && w <= L + 1e-6, over10: (w, L) => w > L + 1e-6 && w <= L + 10, overMore: (w, L) => w > L + 10 };
 
 onmessage = (ev) => {
-  const { S, site, flow, rule, slowOn, slowShare, hold, offset, realistic, seeds } = ev.data;
+  const { S, site, flow, rule, slowOn, slowShare, hold, offset, realistic, seeds, seedStart = 0 } = ev.data;
   const opt = { tau: realistic ? 0.5 : 0, lcdur: realistic ? 3 : 0, pleft: S[site].lane.pleft, pright: S[site].lane.pright, v3: 1 };
   const rate = S[site].lane.rate, limit = S[site].limit;
   const rows = [];
   let frames = null;
   for (let s = 0; s < seeds; s++) {
-    const made = makeCars(S, site, flow, s, slowOn ? slowShare : 0, offset);
+    const seed = (seedStart + s) >>> 0;
+    const made = makeCars(S, site, flow, seed, slowOn ? slowShare : 0, offset);
     const N = made.cars.arr.length;
     const none = new Uint8Array(N);
     const stick = new Uint8Array(N); if (slowOn) for (const i of made.locked) stick[i] = 1;
@@ -32,7 +33,7 @@ onmessage = (ev) => {
     const a = sim(made.cars, slowOn ? rule : 0, rate, none, 180, rec ? recorder(rec.base) : null, opt);
     const b = sim(made.cars, rule, rate, stick, hold, rec ? recorder(rec.alt) : null, opt);
     if (rec) frames = rec;
-    const out = { seed: s };
+    const out = { seed };
     for (const k in GROUPS) {
       let d = 0, n = 0;
       for (let i = 0; i < N; i++) {
