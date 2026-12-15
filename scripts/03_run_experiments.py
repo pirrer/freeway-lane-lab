@@ -31,9 +31,9 @@ import json
 LP=json.load(open(R/'data'/'lane_params.json',encoding='utf-8'))
 MODE={'擬真':(0.5,3.,None),'擬真｜次佳校準1':(0.5,3.,None),'擬真｜次佳校準2':(0.5,3.,None),'簡化':(0.,0.,None),'擬真｜超車機率0.05':(0.5,3.,.05),'擬真｜超車機率0.38':(0.5,3.,.38)}   # 反應延遲秒數、換道秒數、被擋時往左超車機率（None＝分站校準值）
 SITES=['中壢','台中','岡山'];SEEDS=range(20);T19=2.093024;RULE={'A':0,'B':1,'C':2}
-def groups(c,base):
+def groups(c,base):   # 期望速度經 m/s 換算會有 1e-14 級誤差；切點一律加 1e-6，剛好 +10 km/h 算「超速10以內」、剛好 −10 算「比速限慢10以上」
     W=c['wish']*3.6;L=c['limit']*3.6
-    return {'比速限慢10以上':base&(W<=L-10),'開到速限':base&(W>L-10)&(W<=L+1e-6),'超速10以內':base&(W>L+1e-6)&(W<=L+10),'超速10以上':base&(W>L+10),'守速限全部':base&(W<=L+1e-6),'全部':base}
+    E=1e-6;return {'比速限慢10以上':base&(W<=L-10+E),'開到速限':base&(W>L-10+E)&(W<=L+E),'超速10以內':base&(W>L+E)&(W<=L+10+E),'超速10以上':base&(W>L+10+E),'守速限全部':base&(W<=L+1e-6),'全部':base}
 def par(site,mode):
     return LP[site]['alt'][int(mode[-1])-1] if mode.startswith('擬真｜次佳校準') else LP[site]
 def run(c,rule,sticky,hold,site,mode):
