@@ -5,6 +5,7 @@
 輸出：docs/fonts/sans-700.woff2、sans-400.woff2、LICENSE-TaipeiSans.txt
 網頁文字有改動時要重跑，否則新出現的字會退回系統字體。
 """
+import sys as _s; _s.stdout.reconfigure(encoding='utf-8', errors='replace')
 from pathlib import Path
 from fontTools.ttLib import TTFont
 from fontTools import subset

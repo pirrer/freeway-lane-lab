@@ -3,6 +3,7 @@
 sites.json：每站的車流參數（site_params）、速限、ETC 期望速度分位數（etc_quantiles）、換道校準值（lane_params）。
 summary.json／summary.csv：results/summary.csv 原樣（網站只顯示「擬真」設定）。
 """
+import sys as _s; _s.stdout.reconfigure(encoding='utf-8', errors='replace')
 import json,shutil,pandas as pd
 from pathlib import Path
 R=Path(__file__).resolve().parent.parent;D=R/'docs'/'data';D.mkdir(parents=True,exist_ok=True)

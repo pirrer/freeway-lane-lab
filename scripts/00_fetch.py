@@ -4,6 +4,7 @@
 來源：https://tisvcloud.freeway.gov.tw/history/motc20/VD/<YYYYMMDD>/VDLive_HHMM.xml.gz
 範圍：2026-03-02～03-15，每天 05、07、08、12、17、18、21、23 時的前 10 分鐘。
 """
+import sys as _s; _s.stdout.reconfigure(encoding='utf-8', errors='replace')
 import sys,time,gzip,requests
 from pathlib import Path
 DAYS=[f'202603{d:02}' for d in range(2,16)];HOURS=[5,7,8,12,17,18,21,23]

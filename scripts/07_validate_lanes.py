@@ -6,6 +6,7 @@
 門檻（事先定）：各流量組內側占比的誤差 ≤5 個百分點。輸出逐格判定，以及全部格的平均絕對誤差。
 輸出 results/lane_validation.csv。
 """
+import sys as _s; _s.stdout.reconfigure(encoding='utf-8', errors='replace')
 import sys,numpy as np,pandas as pd
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor

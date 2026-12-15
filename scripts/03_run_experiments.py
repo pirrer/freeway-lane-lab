@@ -20,6 +20,7 @@
 
 用法：python scripts/03_run_experiments.py
 """
+import sys as _s; _s.stdout.reconfigure(encoding='utf-8', errors='replace')
 import sys,numpy as np,pandas as pd
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor

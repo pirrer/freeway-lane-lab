@@ -1,4 +1,5 @@
 """引擎檢查：(1) tau=0、lcdur=0 時與 v1 參考引擎逐位相同；(2) 開啟反應延遲與換道時間後不出現車輛重疊，並列出急煞、追近與安全上限介入次數。"""
+import sys as _s; _s.stdout.reconfigure(encoding='utf-8', errors='replace')
 import sys,numpy as np
 from pathlib import Path
 R=Path(__file__).resolve().parent.parent;sys.path.insert(0,str(R/'model'))

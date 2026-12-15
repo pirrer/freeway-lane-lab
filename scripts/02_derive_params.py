@@ -7,6 +7,7 @@
   peak_hourly  主線 10 分鐘流量第 95 百分位 × 6（輛／時）
 時窗必須：狀態碼全為 0、車道與分鐘齊全（主線 3 車道 × 10 分、匝道 2 支 × 10 分）、速度與流量合理、主線每車道都有車。
 """
+import sys as _s; _s.stdout.reconfigure(encoding='utf-8', errors='replace')
 import json,numpy as np,pandas as pd
 from pathlib import Path
 R=Path(__file__).resolve().parent.parent

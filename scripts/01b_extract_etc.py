@@ -10,6 +10,7 @@
 車種：31 小客車、32 小貨車、41 大客車、42 大貨車、5 聯結車。
 輸出：data/etc_speeds.csv（每台車每個區間一列，只保留 40～200 km/h）。
 """
+import sys as _s; _s.stdout.reconfigure(encoding='utf-8', errors='replace')
 import sys,csv,re
 from datetime import datetime
 from pathlib import Path

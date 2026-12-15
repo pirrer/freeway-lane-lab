@@ -1,4 +1,5 @@
 """確認網站的 JavaScript 引擎（docs/sim.js）與 Python 引擎在同一批車上輸出一致。需要 node。"""
+import sys as _s; _s.stdout.reconfigure(encoding='utf-8', errors='replace')
 import sys,json,subprocess,numpy as np
 from pathlib import Path
 R=Path(__file__).resolve().parent.parent;sys.path.insert(0,str(R/'model'))

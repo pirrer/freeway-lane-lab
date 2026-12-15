@@ -5,6 +5,7 @@
 輸出：data/vd_minutes.csv
 注意：檔名分鐘＝資料時間＋1 分鐘（VDLive_0501 的 DataCollectTime 是 05:00）。LaneID 0＝內側車道。
 """
+import sys as _s; _s.stdout.reconfigure(encoding='utf-8', errors='replace')
 import gzip,sys,csv
 import xml.etree.ElementTree as ET
 from pathlib import Path

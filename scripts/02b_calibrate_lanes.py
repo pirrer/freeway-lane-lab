@@ -5,6 +5,7 @@
 注意：四個參數只靠一種占比估計，彼此可互相替代（次佳組合的誤差常只差零點幾個百分點），pleft 尤其辨識不出來，所以主實驗另做 pleft 敏感度。
 結果存 data/lane_params.json（最佳一組，另存次佳兩組於 alt）；驗證用另一週，見 07_validate_lanes.py。
 """
+import sys as _s; _s.stdout.reconfigure(encoding='utf-8', errors='replace')
 import sys,json,itertools,numpy as np,pandas as pd
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
