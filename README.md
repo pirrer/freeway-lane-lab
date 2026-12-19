@@ -107,6 +107,10 @@ python scripts/06_check_engine.py           # 舊版回歸與壓力測試
 - Claude：建置模型、資料抽取與實驗；獨立重算前一版研究的數字。
 - OpenAI（Codex）與 xAI（Grok）：各自獨立重跑全部腳本並逐行審查，共三輪。第三輪結論：計算可重現；本 README 的措辭依兩家意見改寫（例如改報中位數、刪除「從不」「幾乎沒差」、標明規則 C 的觸發定義與參數辨識問題）。審查全文在 `reviews/`。
 
+## 製作
+
+Claude、OpenAI、Grok 與 fOx Hsiao
+
 ## 授權
 
 程式碼 MIT。資料依交通部高速公路局「交通資料庫」使用注意事項。
